@@ -52,6 +52,7 @@ h2{font-size:26px;margin:0 0 8px;line-height:1.1}h3{font-size:19px;margin:14px 0
 .sub{text-align:center;color:#fff;font-weight:600;font-size:21px;margin:8px 0 0;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 .lineup{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:150px;background:radial-gradient(ellipse 60% 40px at 50% 100%,#5cb83a 98%,transparent);margin-top:6px}
 .lineup svg{width:96px;height:130px}.lineup svg:nth-child(2){width:116px;height:150px}
+.psearch-on{margin-top:4px}#psearch{margin:4px 0 2px}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0 16px}
 .pbtn{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:4px 10px;font-weight:700;font-size:19px;text-align:start}
 .pbtn svg{width:42px;height:54px;flex:none}.pbtn small{display:block;color:var(--muted);font-size:13px}
@@ -63,6 +64,7 @@ h2{font-size:26px;margin:0 0 8px;line-height:1.1}h3{font-size:19px;margin:14px 0
   <div class="lineup" id="lineup"></div>
   <div class="card pad">
     <h2>מי משחק?</h2>
+    <input id="psearch" type="search" placeholder="חיפוש לפי שם…" autocomplete="off" aria-label="חיפוש שחקן" hidden>
     <div class="plist" id="plist"></div>
     <button class="btn g wide" id="b-new">+ שחקן חדש</button>
   </div>
@@ -443,12 +445,12 @@ const CLOUD=!!API;
 const KEY='wordquest_v2',CKEY='wordquest_cloud';let S,P=null,saveWarned=false,TOKEN=null,ADM=null,OUTS={};
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const PFIELDS=['char','hat','pet','owned','coins','inv','stars','passed','at','lastDay','ws','ss'];
+const PFIELDS=['char','hat','pet','owned','coins','inv','stars','passed','at','lastDay','ws','ss','tm'];
 const profileOf=p=>Object.fromEntries(PFIELDS.map(f=>[f,p[f]]));
 function addDay(p,t,v){if(!v)return;const d=dayKey(t);p.pts[d]=(p.pts[d]||0)+v}
 function bump(p,e){const w=p.ws[e.w]=p.ws[e.w]||[0,0];w[0]++;w[1]+=e.c;const s=p.ss[e.k]=p.ss[e.k]||[0,0];s[0]++;s[1]+=e.c;addDay(p,e.t,e.pt)}
 function normalize(p,evs,runs){if(!p.ws||!p.ss||!p.pts){p.ws={};p.ss={};p.pts={};for(const e of evs||[])if(e.p===p.id)bump(p,e);for(const r of runs||[])if(r.p===p.id)addDay(p,r.t,r.pt)}
- p.inv=p.inv||{hint:0,shield:0};p.owned=p.owned||['noa','ido','tamar'];p.stars=p.stars||{};p.passed=p.passed||{};if(typeof p.at!=='number')p.at=0;if(typeof p.coins!=='number')p.coins=0;return p}
+ p.tm=p.tm||{};p.inv=p.inv||{hint:0,shield:0};p.owned=p.owned||['noa','ido','tamar'];p.stars=p.stars||{};p.passed=p.passed||{};if(typeof p.at!=='number')p.at=0;if(typeof p.coins!=='number')p.coins=0;return p}
 function load(){
  if(CLOUD){let c=null;try{c=JSON.parse(localStorage.getItem(CKEY))}catch(e){}S={players:{},events:[],runs:[],mute:!!(c&&c.mute)};OUTS=(c&&c.out)||{};return}
  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -560,9 +562,12 @@ const avSvg=(c,h)=>`<svg viewBox="0 -16 100 136" aria-hidden="true">${av(c,h)}</
 /* ================= LOGIN ================= */
 $('#lineup').innerHTML=avSvg('ido','cap')+avSvg('noa','crown')+avSvg('tamar','flowers');
 function totalPts(p,from){if(!p||!p.pts)return 0;const d0=from?dayKey(from):'';let s=0;for(const d in p.pts)if(d>=d0)s+=p.pts[d];return s}
-function renderPlist(){const ps=Object.values(S.players);
- $('#plist').innerHTML=ps.length?ps.map(p=>`<button class="pbtn" data-pid="${esc(p.id)}">${avSvg(p.char,p.hat)}<span>${esc(p.name)}<small>★ ${totalPts(p,0)}</small></span></button>`).join(''):'<p class="muted">עוד אין שחקנים. מתחילים?</p>'}
-async function showLogin(){show('login');
+function renderPlist(){const all=Object.values(S.players).filter(p=>p.id!=='__preview').sort((a,b)=>a.name.localeCompare(b.name,'he')),sb=$('#psearch');
+ sb.hidden=!all.length;const q=sb.value.trim().replace(/\s+/g,' ').toLowerCase(),ps=q?all.filter(p=>p.name.toLowerCase().startsWith(q)):all;
+ $('#plist').innerHTML=!all.length?'<p class="muted">עוד אין שחקנים. מתחילים?</p>':ps.length?ps.map(p=>`<button class="pbtn" data-pid="${esc(p.id)}">${avSvg(p.char,p.hat)}<span>${esc(p.name)}</span></button>`).join(''):'<p class="muted">אין שחקן ששמו מתחיל כך</p>'}
+$('#psearch').addEventListener('input',renderPlist);
+$('#psearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=document.querySelectorAll('#plist .pbtn');if(b.length===1)b[0].click()}});
+async function showLogin(){show('login');$('#psearch').value='';
  if(CLOUD){$('#plist').innerHTML='<p class="muted">טוענים שחקנים…</p>';
   try{const j=await api('list'),m={};for(const p of j.players)m[p.id]=p;S.players=m}
   catch(e){$('#plist').innerHTML='<p class="muted">אין חיבור לשרת.</p><button class="btn w sm" id="retry">לנסות שוב</button>';return}}
@@ -604,7 +609,13 @@ function pinKey(k){if(!pinCfg)return;if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);dra
 $('#keys').addEventListener('click',e=>{const b=e.target.closest('.key');if(b)pinKey(b.dataset.k)});
 document.addEventListener('keydown',e=>{if($('#s-pin').classList.contains('on')){if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('⌫')}});
 $('#pin-back').onclick=()=>{const c=pinCfg;pinCfg=null;c&&c.back?c.back():showLogin()};
-function enter(id){P=id;const p=me(),d=dayKey();showMap();
+/* active play time: time between two taps counts only if the gap is 2 minutes or less */
+let lastAct=0,actMs=0;const GAP_MAX=120000;
+function activity(){if(!P||P==='__preview'||!me())return;const now=Date.now(),p=me();
+ if(lastAct&&now-lastAct<=GAP_MAX){actMs+=now-lastAct;if(actMs>=1000){const sec=Math.floor(actMs/1000),d=dayKey(now);actMs-=sec*1000;p.tm=p.tm||{};p.tm[d]=(p.tm[d]||0)+sec}}
+ lastAct=now}
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,activity,true));
+function enter(id){P=id;lastAct=Date.now();actMs=0;const p=me(),d=dayKey();showMap();
  if(CLOUD){const o=outOf(id);if(o.events.length||o.runs.length||Object.keys(o.pts).length)scheduleSync()}
  if(p.lastDay!==d){p.lastDay=d;p.coins+=5;save();setTimeout(()=>{SFX.ching();toast('בונוס יומי: 5 מטבעות!');hud()},400)}}
 
@@ -707,7 +718,7 @@ $('#map').addEventListener('click',e=>{const g=e.target.closest('.gate');if(g){S
  if(n.dataset.home){walkTo(0);return}const i=+n.dataset.i;if(!unlocked(i,me())){toast(lockMsg(i));return}walkTo(i+1)});
 $('#sh-go').onclick=()=>{if(sheetAt>0)startLevel(sheetAt-1)};
 $('#b-mute').onclick=()=>{S.mute=!S.mute;save();hud();SFX.tap()};
-$('#b-exit').onclick=async()=>{if(CLOUD){clearTimeout(syncT);await sync()}P=null;TOKEN=null;showLogin()};
+$('#b-exit').onclick=async()=>{save();if(CLOUD){clearTimeout(syncT);await sync()}lastAct=0;P=null;TOKEN=null;showLogin()};
 
 /* ================= QUESTIONS ================= */
 const regWords=(r,half)=>{const a=BANK.filter(b=>b[3]===r&&!GRAM.has(b[0])).map(b=>b[0]);return half===0?a.slice(0,REG[r].h0):a};
@@ -936,12 +947,14 @@ const bar=(label,v,txt,col)=>`<div class="br"><span>${label}</span><span class="
 function parBody({p,ev,runs}){
  const sk={},wd={};for(const e of ev){const a=sk[e.k]=sk[e.k]||{n:0,c:0};a.n++;a.c+=e.c;const w=wd[e.w]=wd[e.w]||{n:0,c:0};w.n++;w.c+=e.c}
  const tot=ev.reduce((s,e)=>s+e.c,0),master=Object.values(wd).filter(w=>w.n>=3&&w.c/w.n>=.8).length;
- const wk=pStart('week'),mins=Math.round(runs.filter(r=>r.t>=wk).reduce((s,r)=>s+r.dur,0)/60);
+ const tm=p.tm||{},secFrom=t=>{const d0=t?dayKey(t):'';let s=0;for(const d in tm)if(d>=d0)s+=tm[d];return s},fmt=sec=>{const m=Math.round(sec/60);return m<60?m+' דק׳':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' ש׳'};
  const passed=LVS.filter(l=>p.passed[l.id]).length;
- let h=`<div class="kpis"><div class="kpi"><b>${pct(tot,ev.length)}%</b><span>דיוק כללי (${ev.length} תשובות)</span></div><div class="kpi"><b>${master}</b><span>מילים שנשלטו<br><small>לפחות 3 ניסיונות ו-80% הצלחה</small></span></div><div class="kpi"><b>${mins}</b><span>דקות משחק השבוע</span></div><div class="kpi"><b>${passed}/${LVS.length}</b><span>שלבים שעברו</span></div></div>`;
+ let h=`<div class="kpis"><div class="kpi"><b>${pct(tot,ev.length)}%</b><span>דיוק כללי (${ev.length} תשובות)</span></div><div class="kpi"><b>${master}</b><span>מילים שנשלטו<br><small>לפחות 3 ניסיונות ו-80% הצלחה</small></span></div><div class="kpi"><b>${fmt(secFrom(Date.now()))}</b><span>זמן משחק היום</span></div><div class="kpi"><b>${fmt(secFrom(pStart('week')))}</b><span>זמן משחק השבוע</span></div><div class="kpi"><b>${fmt(secFrom(0))}</b><span>זמן משחק בסך הכול<br><small>לא נספרים פערים של יותר מ-2 דקות בלי לחיצה</small></span></div><div class="kpi"><b>${passed}/${LVS.length}</b><span>שלבים שעברו</span></div></div>`;
  h+=`<div class="sec"><h3>כוכבים לפי אזור</h3>${REG.map((g,r)=>{const s=regStars(r,p),mx=g.types.length*3;return bar(g.name,pct(s,mx),s+'/'+mx,regionOpen(r,p)?'#7b5cff':'#cfc6e0')}).join('')}<p class="muted">לפתיחת האזור הבא צריך ממוצע של 2 כוכבים לשלב באזור (${need(0)} באזור הראשון, ${need(1)} באזורים 2–5, ${need(5)} באזורים 6–9).</p></div>`;
  h+=`<div class="sec"><h3>הצלחה לפי סוג תרגול</h3>${Object.keys(SKILL).filter(k=>sk[k]).map(k=>{const v=pct(sk[k].c,sk[k].n);return bar(SKILL[k],v,v+'% <small>('+sk[k].n+')</small>')}).join('')||'<p class="muted">עוד אין נתונים</p>'}</div>`;
- const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const a=d.getTime(),b=a+864e5,x=ev.filter(e=>e.t>=a&&e.t<b);days.push({l:['א','ב','ג','ד','ה','ו','ש'][d.getDay()],n:x.length})}
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const a=d.getTime(),b=a+864e5,x=ev.filter(e=>e.t>=a&&e.t<b);days.push({l:['א','ב','ג','ד','ה','ו','ש'][d.getDay()],n:x.length,m:Math.round((tm[dayKey(a)]||0)/60)})}
+ const mm=Math.max(1,...days.map(d=>d.m));
+ h+=`<div class="sec"><h3>דקות משחק ב-7 הימים האחרונים</h3><div class="days">${days.map(d=>`<div><b>${d.m||''}</b><i style="height:${d.m/mm*80}%;background:#2fb866"></i>${d.l}</div>`).join('')}</div></div>`;
  const mx=Math.max(1,...days.map(d=>d.n));
  h+=`<div class="sec"><h3>תשובות ב-7 הימים האחרונים</h3><div class="days">${days.map(d=>`<div><b>${d.n||''}</b><i style="height:${d.n/mx*80}%"></i>${d.l}</div>`).join('')}</div></div>`;
  const wl=Object.entries(wd).map(([w,o])=>({w,...o,v:pct(o.c,o.n)})).sort((a,b)=>a.v-b.v||b.n-a.n);
