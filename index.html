@@ -34,7 +34,7 @@ h2{font-size:26px;margin:0 0 8px;line-height:1.1}h3{font-size:19px;margin:14px 0
 .c{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c2,#ffc93c 45%,#d98f00);border:2px solid #fff;display:inline-block;flex:none}
 .bar{display:flex;align-items:center;gap:10px;padding:12px 14px}.bar h2{flex:1;margin:0;color:#fff;text-shadow:0 2px 0 var(--ink)}
 .tabs{display:flex;gap:8px;padding:0 14px;overflow-x:auto}
-.tab{font-weight:700;border:3px solid var(--ink);border-radius:999px;background:#fff;padding:6px 14px;min-height:44px;white-space:nowrap;box-shadow:0 3px 0 var(--ink)}
+.tab{flex:none;font-weight:700;border:3px solid var(--ink);border-radius:999px;background:#fff;padding:6px 14px;min-height:44px;white-space:nowrap;box-shadow:0 3px 0 var(--ink)}
 .tab.on{background:var(--purple);color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -282,9 +282,27 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:6px 4px;b
 textarea{width:100%;height:120px;font:13px/1.3 monospace;direction:ltr}
 </style>
 <section class="scr" id="s-par">
-  <div class="bar"><button class="btn w sm" data-go="login">יציאה</button><h2>אזור הורים</h2></div>
+  <div class="bar"><button class="btn w sm" data-go="login">יציאה</button><h2>אזור הורים</h2><button class="btn b sm" id="b-cnt">תוכן השלבים</button></div>
   <div class="tabs" id="par-kids"></div>
   <div id="par-body"></div>
+</section>
+
+<!-- LEVEL CONTENT (parent) -->
+<style>
+#s-cnt{background:#f3eefc}#s-cnt .bar h2{color:var(--ink);text-shadow:none}
+.lvrow{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eee7f7}
+.lvrow:last-child{border:0}.lvnum{font-weight:700;font-size:20px;text-align:center;background:#ffeaa6;border-radius:12px;padding:4px 0}
+.lvrow b{display:block;font-size:16px}.lvrow small{color:var(--muted);font-size:14px;line-height:1.35;display:block}
+.wgrid{display:flex;flex-wrap:wrap;gap:6px}.wchip{background:#f3eefc;border-radius:10px;padding:3px 9px;font-size:15px;white-space:nowrap}
+.wchip span{direction:ltr;unicode-bidi:isolate;font-weight:700}
+.sl{border-bottom:1px solid #eee7f7;padding:7px 0;font-size:15px}.sl:last-child{border:0}.sl .en{direction:ltr;text-align:left;font-weight:600;font-size:16px}
+.sl .en u{text-decoration:none;background:#d9ccff;border-radius:6px;padding:0 5px}.sl small{color:var(--muted)}
+.cnt-h{font-size:14px;color:var(--muted);margin:10px 0 6px;font-weight:600}
+</style>
+<section class="scr" id="s-cnt">
+  <div class="bar"><button class="btn w sm" id="cnt-back">לאזור ההורים</button><h2>תוכן השלבים</h2></div>
+  <div class="tabs" id="cnt-tabs"></div>
+  <div id="cnt-body"></div>
 </section>
 
 <!-- MODAL + TOAST -->
@@ -438,7 +456,7 @@ function load(){
   S={players:{},events:[],runs:[],parentPin:null,mute:false};
   if(old&&old.players){S=old;for(const p of Object.values(S.players)){p.stars={};p.passed={};p.at=0}S.runs=S.runs||[];S.events=S.events||[]}}
  for(const p of Object.values(S.players))normalize(p,S.events,S.runs)}
-function save(){
+function save(){if(P==='__preview')return;
  if(CLOUD){try{localStorage.setItem(CKEY,JSON.stringify({mute:S.mute,out:OUTS}))}catch(e){}if(P&&TOKEN)scheduleSync();return}
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('הדפדפן הזה לא שומר נתונים, ההתקדמות תימחק ביציאה')}}}
 const hsh=s=>{let x=5381;for(const c of s)x=(x*33+c.charCodeAt(0))>>>0;return x.toString(36)};
@@ -703,13 +721,14 @@ const qSpell=(w,hard)=>{const L=w.split(''),dec=shuffle('abcdefghiklmnoprstuwy'.
 const qSent=s=>({kind:'sent',skill:'sentence',word:s.a,answer:s.a,s:s.s,e:s.e,he:s.he,opts:shuffle(s.o)});
 const qOrder=s=>{const full=s.s.replace('___',s.a),words=full.split(' ');return {kind:'order',skill:'order',word:s.a,full,words,e:s.e,he:s.he,tiles:shuffle(words)}};
 const canOrder=s=>s.s.split(' ').length<=8;
+const NQ=hard=>hard?{pic:10,spell:7,sent:10,mix:[4,3,4],boss:[5,4,6]}:{pic:8,spell:6,sent:8,mix:[4,3,3],boss:[5,3,4]};
 const SPLEN=[4,5,6,6,8,8,9,10,10];
 const MODES=[['pic','pic','listen','listen','en2he','en2he','he2en','he2en'],['pic','listen','listen','en2he','he2en','he2en','he2en','en2he'],['listen','listen','listen','en2he','he2en','he2en','he2en','pic']];
 function makeLevel(L){const r=L.r,cur=regWords(r,L.half),rev=reviewWords(r),pool=[...regWords(r,1),...rev],rv=r>0,H=L.hard,MS=MODES[(H?1:0)+L.half];
  const choices=n=>{const nr=rv?Math.round(n/4):0,ws=shuffle([...pickWords(cur,n-nr),...pickWords(rev,nr)]),m=shuffle([...MS,...MS]);return ws.map((w,i)=>qChoice(w,m[i],pool))};
  const spells=n=>{const c=cur.filter(w=>w.length<=SPLEN[r]),o=rev.filter(w=>w.length<=SPLEN[r]),nr=rv?Math.max(1,Math.round(n/5)):0;return shuffle([...pickWords(c,n-nr),...pickWords(o,nr)]).map(w=>qSpell(w,H))};
  const sents=n=>{const own=SENT[r].slice(0,L.half?99:REG[r].s0),old=rv?SENT[r-1]:[],nr=rv?Math.round(n/4):0;return shuffle([...shuffle(own).slice(0,n-nr),...shuffle(old).slice(0,nr)]).map((x,i)=>H&&i%2&&canOrder(x)?qOrder(x):qSent(x))};
- const N=H?{pic:10,spell:7,sent:10,mix:[4,3,4],boss:[5,4,6]}:{pic:8,spell:6,sent:8,mix:[4,3,3],boss:[5,3,4]};
+ const N=NQ(H);
  switch(L.type){
   case 'pic':return choices(N.pic);
   case 'spell':return spells(N.spell);
@@ -721,9 +740,10 @@ function makeLevel(L){const r=L.r,cur=regWords(r,L.half),rev=reviewWords(r),pool
 
 /* ================= LEVEL ENGINE ================= */
 let R=null;const cur=()=>R.qs[R.i];
-function startLevel(i){const p=me(),L=LVS[i],qs=makeLevel(L);
- R={L,idx:i,qs,n0:qs.length,i:0,n:0,first:0,mistakes:0,shield:(p.inv.shield||0)>0,coins:0,points:0,streak:0,t0:Date.now()};
- $('#boss').hidden=L.type!=='boss';$('#lv-coins').textContent='0';$('#lv-n').textContent='שלב '+L.n;show('lv');renderQ()}
+function startLevel(i,preview){if(preview){P='__preview';S.players.__preview=normalize({id:'__preview',name:'תצוגה',char:'noa',owned:[],coins:0,inv:{hint:99,shield:0,double:0},stars:{},passed:{},ws:{},ss:{},pts:{},at:0})}
+ const p=me(),L=LVS[i],qs=makeLevel(L);
+ R={L,idx:i,preview:!!preview,qs,n0:qs.length,i:0,n:0,first:0,mistakes:0,shield:(p.inv.shield||0)>0,coins:0,points:0,streak:0,t0:Date.now()};
+ $('#boss').hidden=L.type!=='boss';$('#lv-coins').textContent='0';$('#lv-n').textContent='שלב '+L.n+(preview?' · תצוגה':'');show('lv');renderQ()}
 function tools(){const p=me(),q=cur();$('#n-hint').textContent=p.inv.hint||0;
  $('#t-hint').disabled=!(p.inv.hint>0)||R.answered||q.kind==='speak'||q.hinted;
  const dbl=$('#t-dbl');dbl.hidden=!(R.double||(p.inv.double||0)>0);dbl.disabled=!!R.double;dbl.innerHTML=R.double?'⚡ כפול פעיל':'⚡ כפול ×<b>'+(p.inv.double||0)+'</b>';
@@ -776,7 +796,7 @@ $('#t-hint').onclick=()=>{const p=me(),q=cur();if(!(p.inv.hint>0)||R.answered||q
  if(q.kind==='order'){let k=0;while(k<R.used.length&&q.tiles[R.used[k]]===q.words[k])k++;R.used=R.used.slice(0,k);const ti=q.tiles.findIndex((w,i)=>w===q.words[k]&&!R.used.includes(i));if(ti<0)return;R.used.push(ti);q.hinted=true;p.inv.hint--;save();SFX.tap();drawOrder();tools();orderFull();return}
  const wrong=shuffle([...document.querySelectorAll('.opt:not(.dim)')].filter(b=>b.dataset.v!==q.answer));const k=q.opts.length>3?2:1;
  wrong.slice(0,k).forEach(b=>{b.classList.add('dim');b.disabled=true});q.hinted=true;p.inv.hint--;save();SFX.tap();tools()};
-function logEv(q,ok,pt){const e={p:P,t:Date.now(),l:R.L.id,k:q.skill,w:q.word,c:ok?1:0,r:q.retry?1:0,pt};S.events.push(e);bump(me(),e);
+function logEv(q,ok,pt){if(R.preview)return;const e={p:P,t:Date.now(),l:R.L.id,k:q.skill,w:q.word,c:ok?1:0,r:q.retry?1:0,pt};S.events.push(e);bump(me(),e);
  if(CLOUD){const o=outOf(P),{p,...x}=e;o.events.push(x);if(pt){const d=dayKey(e.t);o.pts[d]=(o.pts[d]||0)+pt}}}
 const PRAISE=['מעולה!','כל הכבוד!','בול!','יש!','מושלם!','איזה יופי!','וואו!'];
 function answer(ok,opt){if(R.answered)return;R.answered=true;const q=cur(),p=me();let shieldUsed=false,coins=0,pts=0;
@@ -797,7 +817,7 @@ function answer(ok,opt){if(R.answered)return;R.answered=true;const q=cur(),p=me(
  setTimeout(()=>say(q.kind==='sent'?q.s.replace('___',q.answer):q.kind==='order'?q.full:w),ok?450:650);
  tools()}
 $('#fb-go').onclick=()=>{stopMic();R.i++;if(R.i>=R.qs.length)finish();else renderQ()};
-$('#lv-x').onclick=()=>ask('לצאת מהשלב? המטבעות שכבר הרווחתם יישמרו, אבל בלי כוכבים.',[{t:'להישאר',c:'g'},{t:'לצאת',c:'w',f:()=>{stopMic();me().coins+=R.coins;save();R=null;showMap()}}]);
+$('#lv-x').onclick=()=>R&&R.preview?endPreview():ask('לצאת מהשלב? המטבעות שכבר הרווחתם יישמרו, אבל בלי כוכבים.',[{t:'להישאר',c:'g'},{t:'לצאת',c:'w',f:()=>{stopMic();me().coins+=R.coins;save();R=null;showMap()}}]);
 
 /* ================= SPEAKING ================= */
 const norm=s=>s.toLowerCase().replace(/\d+/g,d=>' '+(NUMW[d]||'')+' ').replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
@@ -832,7 +852,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='typed
 
 /* ================= RESULTS ================= */
 let lastIdx=null;
-function finish(){const L=R.L,p=me(),n=R.n||1,acc=R.first/n;lastIdx=R.idx;let stars;
+function finish(){if(R.preview){const i=R.idx,txt='סוף התצוגה: '+R.first+' מתוך '+R.n+' נכון בניסיון ראשון. שום דבר לא נשמר.';ask(txt,[{t:'שוב',c:'w',f:()=>startLevel(i,true)},{t:'חזרה לתוכן',c:'g',f:endPreview}]);return}
+const L=R.L,p=me(),n=R.n||1,acc=R.first/n;lastIdx=R.idx;let stars;
  const openBefore=REG.map((g,r)=>regionOpen(r,p));
  if(L.type==='speak')stars=acc>=.99?3:acc>=.66?2:acc>0?1:0;
  else stars=acc<(L.type==='boss'?.6:.5)?0:R.mistakes===0?3:R.mistakes<=2?2:1;
@@ -940,6 +961,33 @@ $('#par-body').addEventListener('click',e=>{if(!parData)return;const p=parData.p
   else{delete S.players[p.id];S.events=S.events.filter(x=>x.p!==p.id);S.runs=S.runs.filter(x=>x.p!==p.id);save()}
   parKid=null;parData=null;showParent()}}])});
 if(CLOUD)$('#b-note').textContent='כל השחקנים במשחק, מכל המכשירים.';
+
+/* ================= LEVEL CONTENT (parent) ================= */
+let cntR=0;
+$('#b-cnt').onclick=()=>{SFX.tap();showContent(cntR)};
+$('#cnt-back').onclick=()=>{SFX.tap();show('par')};
+$('#cnt-tabs').innerHTML=REG.map((g,r)=>`<button class="tab" data-r="${r}">${r+1} · ${g.name}</button>`).join('');
+$('#cnt-tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;SFX.tap();showContent(+b.dataset.r)});
+function levelDesc(L){const n=NQ(L.hard),r=L.r,rv=r>0?' · כרבע מהשאלות על מילים מאזורים קודמים':'',pool=REG[r].types.length>5?(L.half?' · מכל מילות האזור':' · ממילות החלק הראשון'):'';
+ switch(L.type){
+  case 'pic':return `${n.pic} שאלות בחירה מתוך 4: תמונה, הקשבה, אנגלית←עברית, עברית←אנגלית${L.hard?' (יותר הקשבה ותרגום מעברית)':''}${pool}${rv}`;
+  case 'spell':return `${n.spell} מילים לאיות משמיעה, עד ${SPLEN[r]} אותיות, עם ${L.hard?'3–4':'2–3'} אותיות מסיחות${pool}${rv}`;
+  case 'sent':return `${n.sent} משפטים${L.hard?': חצי השלמת מילה, חצי סידור מילים למשפט':' להשלמת המילה החסרה'}${REG[r].types.length>5?(L.half?' · מכל משפטי האזור':' · ממשפטי החלק הראשון'):''}${r>0?' · כרבע ממשפטי האזור הקודם':''}`;
+  case 'speak':return `6 פריטים לקריאה בקול (${L.half?'בעיקר משפטים':'4 מילים ו-2 משפטים'}) · בונוס, לא חוסם התקדמות`;
+  case 'mix':return `${n.mix[0]+n.mix[1]+n.mix[2]} שאלות: ${n.mix[0]} בחירה, ${n.mix[1]} איות, ${n.mix[2]} משפטים${L.hard?' (כולל סידור מילים)':''}`;
+  case 'boss':return `${n.boss[0]+n.boss[1]+n.boss[2]} שאלות: ${n.boss[0]} בחירה, ${n.boss[1]} איות, ${n.boss[2]} משפטים · צריך 60% נכון בניסיון ראשון`}}
+function showContent(r){cntR=r;document.querySelectorAll('#cnt-tabs .tab').forEach(b=>b.classList.toggle('on',+b.dataset.r===r));
+ const g=REG[r],lv=LVS.filter(l=>l.r===r),big=g.types.length>5,all=BANK.filter(b=>b[3]===r),gram=all.filter(b=>GRAM.has(b[0])),words=all.filter(b=>!GRAM.has(b[0]));
+ const h0=big?words.slice(0,g.h0):words,h1=big?words.slice(g.h0):[],mid=lv[Math.floor(lv.length/2)];
+ const chip=b=>`<span class="wchip">${b[2]?b[2]+' ':''}<span>${esc(b[0])}</span> · ${esc(b[1])}</span>`;
+ let h=`<div class="sec"><h3>אזור ${r+1}: ${g.name}</h3><p class="muted">${lv.length} שלבים (${lv[0].n}–${lv[lv.length-1].n}) · ${g.hard?'רמה מתקדמת':'רמה בסיסית'} · ${r<REG.length-1?'לפתיחת האזור הבא צריך '+need(r)+' כוכבים ולעבור את שלב '+lastMain(r).n:'האזור האחרון'} · כל שלב נפתח עם כוכב אחד בשלב שלפניו. שאלה שנענתה לא נכון חוזרת בסוף השלב.</p></div>`;
+ h+=`<div class="sec"><h3>השלבים</h3>${lv.map(L=>`<div class="lvrow"><span class="lvnum">${L.n}</span><div><b>${TYPE[L.type].ic} ${TYPE[L.type].t}</b><small>${levelDesc(L)}</small></div><button class="btn w sm" data-pv="${LVS.indexOf(L)}">לנסות</button></div>`).join('')}</div>`;
+ h+=`<div class="sec"><h3>מילים</h3>${big?`<p class="cnt-h">שלבים ${lv[0].n}–${mid.n-1}</p>`:''}<div class="wgrid">${h0.map(chip).join('')}</div>${h1.length?`<p class="cnt-h">נוספות משלב ${mid.n}</p><div class="wgrid">${h1.map(chip).join('')}</div>`:''}${gram.length?`<p class="cnt-h">מילות דקדוק (רק במשפטים)</p><div class="wgrid">${gram.map(chip).join('')}</div>`:''}</div>`;
+ h+=`<div class="sec"><h3>משפטים</h3>${SENT[r].map((x,i)=>`<div class="sl">${big&&i===g.s0?`<p class="cnt-h">נוספים משלב ${mid.n}</p>`:''}<div class="en">${x.e} ${esc(x.s).replace('___',`<u>${esc(x.a)}</u>`)}</div><small>${esc(x.he)} · אפשרויות: <span dir="ltr">${x.o.map(esc).join(' / ')}</span></small></div>`).join('')}</div>`;
+ h+=`<div class="sec"><h3>דיבור</h3>${SPEAKS[r].map(x=>`<div class="sl"><div class="en">${x.e} ${esc(x.t)}</div>${x.he||HE(x.t)?`<small>${esc(x.he||HE(x.t))}</small>`:''}</div>`).join('')}</div>`;
+ $('#cnt-body').innerHTML=h;show('cnt')}
+$('#cnt-body').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;SFX.tap();startLevel(+b.dataset.pv,true)});
+function endPreview(){stopMic();R=null;delete S.players.__preview;P=null;showContent(cntR);setTimeout(()=>{const el=document.querySelector('#cnt-body');if(el)el.scrollIntoView()},0)}
 
 /* ================= BOOT ================= */
 load();showLogin();
