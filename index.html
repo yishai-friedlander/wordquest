@@ -199,6 +199,8 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
 .chip,.wt{font-size:21px;font-weight:700;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;min-height:44px;box-shadow:0 4px 0 var(--ink)}
 .chip{background:#fff}.chip.ok{background:#7be08f}.chip.bad{background:#ff9a8a}.wt{background:var(--gold)}.wt:disabled{opacity:.2;box-shadow:none;transform:translateY(4px)}
 .wtiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:440px;direction:ltr}.ph{color:#fff;font-size:22px}
+.story{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:12px 16px;font-size:20px;line-height:1.5;max-width:460px;text-align:left}
+.opts.one{grid-template-columns:1fr}.opts.one .opt{font-size:19px;min-height:54px}
 .plus{position:fixed;font-weight:700;font-size:26px;color:#ffd23f;text-shadow:0 2px 0 var(--ink);pointer-events:none;animation:fl 1s forwards;z-index:9}
 @keyframes fl{to{transform:translateY(-70px);opacity:0}}
 </style>
@@ -242,6 +244,7 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px 14px 30px}
 .item{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .item svg{width:80px;height:100px}.item .ie{font-size:54px;line-height:100px;height:100px}
+.item.prem{background:linear-gradient(#fffbe6,#ffe7a0);border-color:#9a6b00;box-shadow:0 5px 0 #9a6b00}
 .item b{font-size:18px}.item small{color:var(--muted);font-size:13px;min-height:2.6em}
 .item .btn{width:100%;font-size:16px;min-height:44px;padding:4px 8px}
 </style>
@@ -281,10 +284,15 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
 .days i{width:70%;background:var(--purple);border-radius:6px 6px 0 0;min-height:2px}.days b{font-size:12px;color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:6px 4px;border-bottom:1px solid #eee7f7;text-align:start}td.n{text-align:left;direction:ltr;white-space:nowrap}
 .tblw{max-height:340px;overflow:auto}
+#par-over .sec{margin-top:4px}.ov-row{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;margin:7px 0;font-size:15px}
+.ov-row .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ov-t{position:relative;height:20px;background:#eee7f7;border-radius:10px;overflow:hidden}
+.ov-t i{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:10px;background:linear-gradient(90deg,#7b5cff,#2fb866)}.ov-t b{position:absolute;top:0;bottom:0;width:1.5px;background:#fff;opacity:.9}
+.ov-row .v{font-weight:700;text-align:left;direction:ltr;white-space:nowrap}.ov-row.warn .v{color:#d6283f}.ov-note{font-size:14px;color:var(--muted);margin:6px 0 0}.ov-note.warn{color:#d6283f;font-weight:600}
 textarea{width:100%;height:120px;font:13px/1.3 monospace;direction:ltr}
 </style>
 <section class="scr" id="s-par">
   <div class="bar"><button class="btn w sm" data-go="login">יציאה</button><h2>אזור הורים</h2><button class="btn b sm" id="b-cnt">תוכן השלבים</button></div>
+  <div id="par-over"></div>
   <div class="tabs" id="par-kids"></div>
   <div id="par-body"></div>
 </section>
@@ -350,9 +358,23 @@ const BANK=[
  ['was','was (הייתי/היה)','',7],['were','were (היו/היינו)','',7],['do','do (שאלה)','',7],['does','does (שאלה: הוא/היא)','',7],
  ['rocket','טיל','🚀',8],['planet','כוכב לכת','🪐',8],['astronaut','אסטרונאוט','🧑‍🚀',8],['alien','חייזר','👽',8],['robot','רובוט','🤖',8],['telescope','טלסקופ','🔭',8],['earth','כדור הארץ','🌍',8],['comet','שביט','☄️',8],['satellite','לוויין','🛰️',8],['magnet','מגנט','🧲',8],['battery','סוללה','🔋',8],['lamp','מנורה','💡',8],['camera','מצלמה','📷',8],['television','טלוויזיה','📺',8],['dice','קובייה','🎲',8],['calendar','לוח שנה','📅',8],
  ['letter','מכתב','✉️',8],['question','שאלה','❓',8],['win','לנצח','🏆',8],['build','לבנות','🏗️',8],['count','לספור','🧮',8],['clean','לנקות','🧹',8],['wash','לשטוף','🧼',8],['number','מספר','🔢',8],['quiet','שקט','🤫',8],['loud','רועש','📢',8],['music','מוזיקה','',8],['paint','לצבוע','',8],['open','לפתוח','',8],['sky','שמיים','',8],
- ['will','will (עתיד)','',8]];
+ ['will','will (עתיד)','',8],
+ ['chocolate','שוקולד','🍫',9],['lollipop','סוכרייה על מקל','🍭',9],['cupcake','קאפקייק','🧁',9],['donut','סופגנייה','🍩',9],['teeth','שיניים','🦷',9],['toothbrush','מברשת שיניים','🪥',9],['shower','מקלחת','🚿',9],['comb','מסרק','🪮',9],['mirror','מראה','🪞',9],['breakfast','ארוחת בוקר','🥞',9],['lunch','ארוחת צהריים','',9],['dinner','ארוחת ערב','',9],['always','תמיד','',9],['never','אף פעם','',9],['sometimes','לפעמים','',9],['usually','בדרך כלל','',9],['early','מוקדם','',9],['late','מאוחר','',9],['today','היום','',9],['tomorrow','מחר','',9],
+ ['yesterday','אתמול','',9],['sweet','מתוק','',9],['sour','חמוץ','',9],['salty','מלוח','',9],['sugar','סוכר','',9],['dentist','רופא שיניים','',9],['week','שבוע','',9],['hour','שעה','',9],['minute','דקה','',9],['Sunday','יום ראשון','',9],['Monday','יום שני','',9],['Friday','יום שישי','',9],['Saturday','שבת','',9],['wake','להתעורר','',9],['brush','לצחצח','',9],['towel','מגבת','',9],['soap','סבון','',9],['clothes','בגדים','',9],['ready','מוכן','',9],['hungry','רעב','',9],
+ ['goes','goes (הולך/ת)','',9],['go','go (ללכת, הולכים)','',9],['eats','eats (אוכל/ת)','',9],['eat','eat (לאכול, אוכלים)','',9],['plays','plays (משחק/ת)','',9],['play','play (לשחק, משחקים)','',9],['wakes','wakes (מתעורר/ת)','',9],['brushes','brushes (מצחצח/ת)','',9],
+ ['wizard','קוסם','🧙',10],['fairy','פיה','🧚',10],['unicorn','חד־קרן','🦄',10],['ghost','רוח רפאים','👻',10],['crown','כתר','👑',10],['sword','חרב','🗡️',10],['tower','מגדל','🗼',10],['bridge','גשר','🌉',10],['magic','קסם','🪄',10],['monster','מפלצת','👾',10],['giant','ענק','',10],['witch','מכשפה','',10],['prince','נסיך','',10],['princess','נסיכה','',10],['story','סיפור','',10],['forest','יער','',10],['brave','אמיץ','',10],['kind','טוב לב','',10],['beautiful','יפה','',10],['treasure','אוצר','',10],
+ ['went','went (הלך)','',10],['saw','saw (ראה)','',10],['ate','ate (אכל)','',10],['said','said (אמר)','',10],['came','came (בא)','',10],['found','found (מצא)','',10],['gave','gave (נתן)','',10],['took','took (לקח)','',10],['flew','flew (עף)','',10],['ran','ran (רץ)','',10],['slept','slept (ישן)','',10],['played','played (שיחק)','',10],['opened','opened (פתח)','',10],['helped','helped (עזר)','',10],['wanted','wanted (רצה)','',10],['lived','lived (גר)','',10],['made','made (הכין)','',10],['ugly','מכוער','',10],['cave','מערה','',10],['gold','זהב','',10],
+ ['hospital','בית חולים','🏥',11],['library','ספרייה','',11],['museum','מוזיאון','🏛️',11],['station','תחנה','',11],['factory','מפעל','🏭',11],['cinema','קולנוע','🎬',11],['hotel','מלון','🏨',11],['office','משרד','🏢',11],['button','כפתור','🔘',11],['wheel','גלגל','🛞',11],['tool','כלי עבודה','🔧',11],['left','שמאל','⬅️',11],['right','ימין','➡️',11],['up','למעלה','⬆️',11],['down','למטה','⬇️',11],['street','רחוב','',11],['shop','חנות','',11],['park','פארק','',11],['restaurant','מסעדה','',11],['corner','פינה','',11],
+ ['machine','מכונה','',11],['screen','מסך','',11],['city','עיר','',11],['village','כפר','',11],['country','מדינה','',11],['world','עולם','',11],['idea','רעיון','',11],['future','עתיד','',11],['fast','מהיר','',11],['slow','איטי','',11],['busy','עסוק','',11],['dangerous','מסוכן','',11],['safe','בטוח','',11],['important','חשוב','',11],['easy','קל','',11],['difficult','קשה','',11],['turn','לפנות','',11],['stop','לעצור','🛑',11],['cross','לחצות','',11],['wait','לחכות','',11],
+ ['must','must (חייב)','',11],['should','should (כדאי)','',11],['near','near (ליד)','',11],['behind','behind (מאחורי)','',11],['between','between (בין)','',11],
+ ['volcano','הר געש','🌋',12],['sunflower','חמנייה','',12],['plant','צמח','🪴',12],['dinosaur','דינוזאור','🦖',12],['bone','עצם','🦴',12],['smoke','עשן','',12],['temperature','טמפרטורה','🌡️',12],['experiment','ניסוי','🧪',12],['scientist','מדען','🧑‍🔬',12],['microscope','מיקרוסקופ','🔬',12],['lava','לבה','',12],['ocean','אוקיינוס','',12],['seed','זרע','',12],['root','שורש','',12],['insect','חרק','',12],['fossil','מאובן','',12],['crystal','גביש','',12],['nature','טבע','',12],['air','אוויר','',12],['heavy','כבד','',12],
+ ['earthquake','רעידת אדמה','',12],['thunder','רעם','',12],['lightning','ברק','',12],['energy','אנרגיה','',12],['quickly','מהר','',12],['slowly','לאט','',12],['carefully','בזהירות','',12],['loudly','בקול רם','',12],['quietly','בשקט','',12],['gas','גז','',12],['liquid','נוזל','',12],['solid','מוצק','',12],['melt','להימס','',12],['freeze','לקפוא','',12],['grow','לגדול','',12],['deep','עמוק','',12],['dark','חשוך','',12],['bright','בהיר','',12],['discover','לגלות','',12],['danger','סכנה','',12],
+ ['because','because (כי)','',12],['but','but (אבל)','',12],['so','so (לכן)','',12],
+ ['excited','נרגש','🤩',13],['scared','מפוחד','😨',13],['surprised','מופתע','',13],['worried','מודאג','',13],['calm','רגוע','😌',13],['balloon','בלון','🎈',13],['feather','נוצה','🪶',13],['secret','סוד','🤐',13],['proud','גאה','',13],['bored','משועמם','',13],['lonely','בודד','',13],['friendly','ידידותי','',13],['funny','מצחיק','',13],['dream','חלום','',13],['wish','משאלה','',13],['promise','להבטיח','',13],['adventure','הרפתקה','',13],['journey','מסע','',13],['wing','כנף','',13],['friendship','חברות','',13],
+ ['remember','לזכור','',13],['forget','לשכוח','',13],['believe','להאמין','',13],['imagine','לדמיין','',13],['decide','להחליט','',13],['explain','להסביר','',13],['understand','להבין','',13],['learn','ללמוד','',13],['practice','להתאמן','',13],['share','לחלוק','',13],['together','ביחד','',13],['alone','לבד','',13],['everyone','כולם','',13],['nobody','אף אחד','',13],['something','משהו','',13],['everything','הכול','',13],['maybe','אולי','',13],['really','באמת','',13],['almost','כמעט','',13],['already','כבר','',13],
+ ['who','who (מי)','',13],['where','where (איפה)','',13],['when','when (מתי)','',13],['why','why (למה)','',13],['how','how (איך)','',13],['going','going (הולכים ל...)','',13]];
 const W={};BANK.forEach(([en,he,e,r])=>W[en]={he,e,r});
-const GRAM=new Set(['is','are','have','has','tall','am','in','on','under','taller','tallest','bigger','biggest','was','were','do','does','will']);
+const GRAM=new Set(['is','are','have','has','tall','am','in','on','under','taller','tallest','bigger','biggest','was','were','do','does','will','goes','go','eats','eat','plays','play','wakes','brushes','must','should','near','behind','between','because','but','so','who','where','when','why','how','going']);
 /* sentences per region: picture, sentence, answer, options, Hebrew. The first 8 are used in levels 1–5. */
 const S_=(e,s,a,o,he)=>({e,s,a,o,he});
 const SENT=[
@@ -390,8 +412,38 @@ const SENT=[
   S_('🌍','We live on the ___.','earth',['earth','dice','lamp'],'אנחנו גרים על כדור הארץ.'),S_('🔋','My robot needs a new ___.','battery',['battery','comet','telescope'],'הרובוט שלי צריך סוללה חדשה.'),S_('📷','Take a picture with the ___.','camera',['camera','planet','alien'],'צלמו תמונה במצלמה.'),S_('🪐','Saturn is a big ___.','planet',['planet','lamp','dice'],'שבתאי הוא כוכב לכת גדול.'),
   S_('🤖','Tomorrow the robot ___ clean my room.','will',['will','was','were'],'מחר הרובוט ינקה לי את החדר.'),S_('📅','Look at the ___. Today is Monday.','calendar',['calendar','camera','rocket'],'תסתכלו בלוח השנה. היום יום שני.'),
   S_('✉️','I write a ___ to my friend.','letter',['letter','number','sky'],'אני כותב/ת מכתב לחבר/ה שלי.'),S_('❓','Can I ask a ___?','question',['question','letter','number'],'אפשר לשאול שאלה?'),S_('🏆','We want to ___ the game!','win',['win','wash','count'],'אנחנו רוצים לנצח במשחק!'),S_('🧹','Please ___ your room.','clean',['clean','count','win'],'בבקשה נקו את החדר שלכם.'),
-  S_('🧼','I ___ my hands before I eat.','wash',['wash','build','count'],'אני שוטף/ת ידיים לפני שאני אוכל/ת.'),S_('🤫','Be ___! The baby is sleeping.','quiet',['quiet','loud','strong'],'שקט! התינוק ישן.'),S_('📢','The music is too ___.','loud',['loud','quiet','old'],'המוזיקה רועשת מדי.'),S_('🧮','Can you ___ to one hundred?','count',['count','paint','open'],'את/ה יודע/ת לספור עד מאה?'),S_('🏗️','Let\'s ___ a big house.','build',['build','wash','win'],'בואו נבנה בית גדול.'),S_('🚀','Next year I ___ fly to the moon!','will',['will','was','were'],'בשנה הבאה אטוס לירח!')]];
-const SP_=(t,e,he)=>({t,e,he});
+  S_('🧼','I ___ my hands before I eat.','wash',['wash','build','count'],'אני שוטף/ת ידיים לפני שאני אוכל/ת.'),S_('🤫','Be ___! The baby is sleeping.','quiet',['quiet','loud','strong'],'שקט! התינוק ישן.'),S_('📢','The music is too ___.','loud',['loud','quiet','old'],'המוזיקה רועשת מדי.'),S_('🧮','Can you ___ to one hundred?','count',['count','paint','open'],'את/ה יודע/ת לספור עד מאה?'),S_('🏗️','Let\'s ___ a big house.','build',['build','wash','win'],'בואו נבנה בית גדול.'),S_('🚀','Next year I ___ fly to the moon!','will',['will','was','were'],'בשנה הבאה אטוס לירח!')],
+ [S_('🦷','I brush my teeth every day. I ___ brush my teeth.','always',['always','never','late'],'אני מצחצח/ת שיניים כל יום. אני תמיד מצחצח/ת שיניים.'),S_('🍭','She ___ eats candy. Not even one time!','never',['never','always','usually'],'היא אף פעם לא אוכלת ממתקים. אף לא פעם אחת!'),S_('🥞','We eat ___ in the morning.','breakfast',['breakfast','dinner','lunch'],'אנחנו אוכלים ארוחת בוקר בבוקר.'),S_('🌙','We eat ___ in the evening.','dinner',['dinner','breakfast','cupcake'],'אנחנו אוכלים ארוחת ערב בערב.'),
+  S_('🚿','I take a ___ after the game.','shower',['shower','mirror','comb'],'אני מתקלח/ת אחרי המשחק.'),S_('🪞','Look in the ___!','mirror',['mirror','donut','lunch'],'תסתכלו במראה!'),S_('🧁','He ___ a cupcake every day.','eats',['eats','eat'],'הוא אוכל קאפקייק כל יום.'),S_('🏫','She ___ to school at eight.','goes',['goes','go'],'היא הולכת לבית הספר בשמונה.'),
+  S_('⚽','Tom ___ football after school.','plays',['plays','play'],'תום משחק כדורגל אחרי בית הספר.'),S_('⏰','I wake up ___, at six o\'clock.','early',['early','late','never'],'אני מתעורר/ת מוקדם, בשש.'),S_('🚌','The bus is ___. We are still waiting.','late',['late','early','always'],'האוטובוס מאחר. אנחנו עדיין מחכים.'),S_('📅','Today is Sunday. ___ is Monday.','tomorrow',['tomorrow','today','never'],'היום יום ראשון. מחר יום שני.'),
+  S_('📅','Yesterday was Saturday. ___ is Sunday.','today',['today','tomorrow','yesterday'],'אתמול היה שבת. היום יום ראשון.'),S_('🍋','The lemon is ___.','sour',['sour','sweet','salty'],'הלימון חמוץ.'),S_('🍯','Honey is very ___.','sweet',['sweet','sour','salty'],'הדבש מתוק מאוד.'),S_('🦷','Too much ___ is bad for your teeth.','sugar',['sugar','soap','towel'],'יותר מדי סוכר מזיק לשיניים.'),
+  S_('🪥','The ___ checks my teeth.','dentist',['dentist','teacher','farmer'],'רופא השיניים בודק לי את השיניים.'),S_('⌛','There are sixty minutes in an ___.','hour',['hour','week','minute'],'יש שישים דקות בשעה.'),S_('📅','There are seven days in a ___.','week',['week','hour','minute'],'יש שבעה ימים בשבוע.'),S_('🧼','Wash your hands with ___.','soap',['soap','sugar','towel'],'שטפו ידיים עם סבון.'),
+  S_('🍽️','I am ___. Can I eat now?','hungry',['hungry','ready','sour'],'אני רעב/ה. אפשר לאכול עכשיו?'),S_('🎒','Are you ___ for school?','ready',['ready','hungry','salty'],'את/ה מוכן/ה לבית הספר?'),S_('⏰','He ___ up at seven every day.','wakes',['wakes','wake'],'הוא מתעורר בשבע כל יום.'),S_('🪥','She ___ her teeth twice a day.','brushes',['brushes','brush'],'היא מצחצחת שיניים פעמיים ביום.')],
+ [S_('🧙','The ___ has a magic wand.','wizard',['wizard','bridge','tower'],'לקוסם יש שרביט קסמים.'),S_('🧚','The ___ is small and has wings.','fairy',['fairy','giant','ghost'],'הפיה קטנה ויש לה כנפיים.'),S_('🦄','The ___ has one horn.','unicorn',['unicorn','ghost','crown'],'לחד־קרן יש קרן אחת.'),S_('👻','The ___ says "Boo!"','ghost',['ghost','fairy','sword'],'רוח הרפאים אומרת "בו!"'),
+  S_('👑','The king has a gold ___.','crown',['crown','tower','story'],'למלך יש כתר זהב.'),S_('🗼','The princess lives in a tall ___.','tower',['tower','sword','forest'],'הנסיכה גרה במגדל גבוה.'),S_('🌉','We walk over the ___.','bridge',['bridge','crown','witch'],'אנחנו הולכים על הגשר.'),S_('🗡️','The brave prince has a ___.','sword',['sword','story','fairy'],'לנסיך האמיץ יש חרב.'),
+  S_('📖','Grandma tells me a ___ every night.','story',['story','tower','monster'],'סבתא מספרת לי סיפור כל לילה.'),S_('🌲','The witch lives in the dark ___.','forest',['forest','bridge','crown'],'המכשפה גרה ביער החשוך.'),S_('🦸','The prince is very ___. He is not afraid.','brave',['brave','beautiful','kind'],'הנסיך אמיץ מאוד. הוא לא מפחד.'),S_('💰','The giant has a big ___ of gold.','treasure',['treasure','story','bridge'],'לענק יש אוצר גדול של זהב.'),
+  S_('🏰','Yesterday we ___ to the castle.','went',['went','go','goes'],'אתמול הלכנו לטירה.'),S_('🐉','Last night I ___ a dragon in my dream.','saw',['saw','went','ate'],'אתמול בלילה ראיתי דרקון בחלום.'),S_('🍎','The princess ___ a red apple.','ate',['ate','ran','flew'],'הנסיכה אכלה תפוח אדום.'),S_('🦅','The bird ___ over the tower.','flew',['flew','ate','slept'],'הציפור עפה מעל המגדל.'),
+  S_('💎','The prince ___ a big diamond.','found',['found','slept','said'],'הנסיך מצא יהלום גדול.'),S_('🎁','The fairy ___ me a gift.','gave',['gave','ran','lived'],'הפיה נתנה לי מתנה.'),S_('🏃','The monster ___ into the cave.','ran',['ran','gave','said'],'המפלצת רצה לתוך המערה.'),S_('😴','The giant ___ for one hundred years.','slept',['slept','found','gave'],'הענק ישן מאה שנה.'),
+  S_('🚪','The witch ___ the door.','opened',['opened','lived','wanted'],'המכשפה פתחה את הדלת.'),S_('🤝','The kind girl ___ the old man.','helped',['helped','flew','ate'],'הילדה הטובה עזרה לאיש הזקן.'),S_('🏰','Once upon a time, a king ___ in a castle.','lived',['lived','opened','helped'],'היה היה מלך שגר בטירה.'),S_('🧙','The wizard ___, "Hello, my friend!"','said',['said','came','took'],'הקוסם אמר: "שלום, ידידי!"'),S_('🎮','Yesterday we ___ games all day.','played',['played','opened','took'],'אתמול שיחקנו כל היום.')],
+ [S_('🏥','Sick people go to the ___.','hospital',['hospital','museum','cinema'],'אנשים חולים הולכים לבית החולים.'),S_('📚','I borrow books from the ___.','library',['library','factory','hotel'],'אני שואל/ת ספרים מהספרייה.'),S_('🎬','We watch a movie at the ___.','cinema',['cinema','library','station'],'אנחנו צופים בסרט בקולנוע.'),S_('🚉','The train is at the ___.','station',['station','office','museum'],'הרכבת בתחנה.'),
+  S_('🏨','On vacation we sleep in a ___.','hotel',['hotel','factory','button'],'בחופשה אנחנו ישנים במלון.'),S_('🏭','They make cars in this ___.','factory',['factory','library','park'],'בונים מכוניות במפעל הזה.'),S_('⬅️','Turn ___ at the corner.','left',['left','up','down'],'פנו שמאלה בפינה.'),S_('➡️','The park is on the ___.','right',['right','up','down'],'הפארק בצד ימין.'),
+  S_('🔘','Press the red ___ to start the robot.','button',['button','wheel','street'],'לחצו על הכפתור האדום כדי להפעיל את הרובוט.'),S_('🛞','The robot has one big ___.','wheel',['wheel','tool','corner'],'לרובוט יש גלגל אחד גדול.'),S_('🏞️','There ___ a park near my house.','is',['is','are'],'יש פארק ליד הבית שלי.'),S_('🍽️','We eat pizza at the ___.','restaurant',['restaurant','station','office'],'אנחנו אוכלים פיצה במסעדה.'),
+  S_('🚗🚗','There ___ many cars in the street.','are',['are','is'],'יש הרבה מכוניות ברחוב.'),S_('🛑','You ___ stop at the red light.','must',['must','was','does'],'אתם חייבים לעצור ברמזור האדום.'),S_('🧥','It is cold. You ___ take a coat.','should',['should','were','does'],'קר. כדאי שתיקחו מעיל.'),S_('🧍🧍','I sit ___ Dan and Noa.','between',['between','behind','on'],'אני יושב/ת בין דן לנועה.'),
+  S_('🌳','The dog is ___ the tree. I can\'t see it.','behind',['behind','between','on'],'הכלב מאחורי העץ. אני לא רואה אותו.'),S_('🏠','The shop is ___ my house. Only one minute!','near',['near','under','between'],'החנות ליד הבית שלי. רק דקה!'),S_('🐌','The snail is very ___.','slow',['slow','fast','busy'],'החילזון איטי מאוד.'),S_('🚀','The rocket is very ___.','fast',['fast','slow','safe'],'הטיל מהיר מאוד.'),
+  S_('🔥','Fire is ___. Don\'t touch it!','dangerous',['dangerous','safe','easy'],'אש מסוכנת. אל תיגעו בה!'),S_('➕','This question is ___. One plus one!','easy',['easy','difficult','busy'],'השאלה הזאת קלה. אחת ועוד אחת!'),S_('🧠','This test is very ___. I need help.','difficult',['difficult','easy','fast'],'המבחן הזה קשה מאוד. אני צריך/ה עזרה.'),S_('🚦','Wait for the green light, then ___ the street.','cross',['cross','wait','stop'],'חכו לאור הירוק, ואז תחצו את הכביש.'),S_('💡','I have a great ___!','idea',['idea','machine','village'],'יש לי רעיון מצוין!')],
+ [S_('🌋','Hot lava comes out of the ___.','volcano',['volcano','plant','bone'],'לבה חמה יוצאת מהר הגעש.'),S_('🌻','The ___ is tall and yellow.','sunflower',['sunflower','dinosaur','smoke'],'החמנייה גבוהה וצהובה.'),S_('🌱','A small ___ becomes a big tree.','seed',['seed','bone','smoke'],'זרע קטן הופך לעץ גדול.'),S_('🦖','The ___ lived millions of years ago.','dinosaur',['dinosaur','scientist','plant'],'הדינוזאור חי לפני מיליוני שנים.'),
+  S_('🦴','The dog found a big ___.','bone',['bone','crystal','air'],'הכלב מצא עצם גדולה.'),S_('🧑‍🔬','The ___ works in a lab.','scientist',['scientist','volcano','ocean'],'המדען עובד במעבדה.'),S_('🔬','We look at small things with a ___.','microscope',['microscope','temperature','seed'],'אנחנו מסתכלים על דברים קטנים במיקרוסקופ.'),S_('🌡️','The ___ today is 30 degrees.','temperature',['temperature','experiment','fossil'],'הטמפרטורה היום 30 מעלות.'),
+  S_('🌋','I see black ___ above the volcano.','smoke',['smoke','root','insect'],'אני רואה עשן שחור מעל הר הגעש.'),S_('☂️','I take an umbrella ___ it is raining.','because',['because','but','so'],'אני לוקח/ת מטרייה כי יורד גשם.'),S_('🥶','It is cold, ___ I wear a coat.','so',['so','because','but'],'קר, לכן אני לובש/ת מעיל.'),S_('📦','This box is very ___. I can\'t carry it.','heavy',['heavy','crystal','nature'],'הקופסה הזאת כבדה מאוד. אני לא מצליח/ה לסחוב אותה.'),
+  S_('🧊','Ice will ___ in the sun.','melt',['melt','freeze','grow'],'קרח יימס בשמש.'),S_('❄️','Water will ___ in the freezer.','freeze',['freeze','melt','grow'],'מים יקפאו במקפיא.'),S_('🌱','Plants need water to ___.','grow',['grow','melt','freeze'],'צמחים צריכים מים כדי לגדול.'),S_('🐢','The turtle walks very ___.','slowly',['slowly','quickly','loudly'],'הצב הולך לאט מאוד.'),
+  S_('🐆','The cheetah runs very ___.','quickly',['quickly','slowly','quietly'],'הצ׳יטה רצה מהר מאוד.'),S_('👶','The baby is sleeping. Please talk ___.','quietly',['quietly','loudly','quickly'],'התינוק ישן. בבקשה דברו בשקט.'),S_('🔪','Hold the knife ___.','carefully',['carefully','loudly','quickly'],'החזיקו את הסכין בזהירות.'),S_('⛈️','After the lightning we hear ___.','thunder',['thunder','energy','gas'],'אחרי הברק אנחנו שומעים רעם.'),
+  S_('🏚️','The ___ shakes the houses.','earthquake',['earthquake','liquid','seed'],'רעידת האדמה מרעידה את הבתים.'),S_('🌊','The ocean is very ___.','deep',['deep','bright','solid'],'האוקיינוס עמוק מאוד.'),S_('☀️','The sun gives us light and ___.','energy',['energy','thunder','root'],'השמש נותנת לנו אור ואנרגיה.'),S_('💧','Water is a ___. Ice is a solid.','liquid',['liquid','gas','solid'],'מים הם נוזל. קרח הוא מוצק.'),S_('🍫','I like chocolate, ___ I don\'t like candy.','but',['but','so','because'],'אני אוהב/ת שוקולד, אבל אני לא אוהב/ת סוכריות.')],
+ [S_('🤩','Tomorrow is my birthday. I am so ___!','excited',['excited','bored','lonely'],'מחר יום ההולדת שלי. אני כל כך נרגש/ת!'),S_('😨','The movie was scary. I was ___.','scared',['scared','proud','calm'],'הסרט היה מפחיד. פחדתי.'),S_('🎉','I didn\'t know about the party. I was ___!','surprised',['surprised','bored','worried'],'לא ידעתי על המסיבה. הופתעתי!'),S_('⏰','Mom is ___ because I am late.','worried',['worried','funny','calm'],'אמא מודאגת כי איחרתי.'),
+  S_('🏅','I won the race. My dad is very ___ of me.','proud',['proud','lonely','scared'],'ניצחתי במירוץ. אבא שלי מאוד גאה בי.'),S_('😐','There is nothing to do. I am ___.','bored',['bored','excited','proud'],'אין מה לעשות. משעמם לי.'),S_('🎈','The red ___ flew up to the sky.','balloon',['balloon','feather','secret'],'הבלון האדום עף לשמיים.'),S_('🤐','Don\'t tell anyone. It\'s a ___!','secret',['secret','balloon','journey'],'אל תספרו לאף אחד. זה סוד!'),
+  S_('💭','Last night I had a strange ___.','dream',['dream','wing','feather'],'אתמול בלילה חלמתי חלום מוזר.'),S_('🤞','I ___ I will help you.','promise',['promise','dream','wish'],'אני מבטיח/ה שאעזור לך.'),S_('🗺️','We are going on an ___ in the jungle!','adventure',['adventure','feather','balloon'],'אנחנו יוצאים להרפתקה בג׳ונגל!'),S_('😂','My uncle tells ___ jokes.','funny',['funny','lonely','worried'],'הדוד שלי מספר בדיחות מצחיקות.'),
+  S_('🏠','Can you tell me ___ you live?','where',['where','when','who'],'את/ה יכול/ה לספר לי איפה את/ה גר/ה?'),S_('🎂','Do you know ___ her birthday is? In May.','when',['when','where','who'],'את/ה יודע/ת מתי יום ההולדת שלה? במאי.'),S_('✏️','I don\'t know ___ took my pencil.','who',['who','where','how'],'אני לא יודע/ת מי לקח את העיפרון שלי.'),S_('😢','Tell me ___ you are sad.','why',['why','who','where'],'ספר/י לי למה את/ה עצוב/ה.'),
+  S_('🚲','Can you show me ___ to ride a bike?','how',['how','who','when'],'את/ה יכול/ה להראות לי איך רוכבים על אופניים?'),S_('📅','Next week we are ___ to visit grandma.','going',['going','went','goes'],'בשבוע הבא אנחנו הולכים לבקר את סבתא.'),S_('🧠','I can\'t ___ his name. I forgot.','remember',['remember','forget','share'],'אני לא מצליח/ה להיזכר בשם שלו. שכחתי.'),S_('🎒','Don\'t ___ your bag at school!','forget',['forget','remember','believe'],'אל תשכחו את התיק בבית הספר!'),
+  S_('🍕','Let\'s ___ the pizza. One for you, one for me.','share',['share','forget','decide'],'בואו נחלוק את הפיצה. אחת בשבילך, אחת בשבילי.'),S_('🤝','We do our homework ___.','together',['together','alone','already'],'אנחנו מכינים שיעורי בית ביחד.'),S_('🙍','He has no friends here. He is always ___.','alone',['alone','together','everyone'],'אין לו פה חברים. הוא תמיד לבד.'),S_('⏰','Hurry up! It is ___ eight o\'clock.','almost',['almost','maybe','really'],'מהרו! השעה כמעט שמונה.'),S_('📚','Every day I ___ new words in English.','learn',['learn','forget','explain'],'כל יום אני לומד/ת מילים חדשות באנגלית.')]];
+const SP_=(t,e,he)=>({t,e:e||'💬',he});
 const SPEAKS=[
  [SP_('cat','🐱'),SP_('dog','🐶'),SP_('red','🔴'),SP_('apple','🍎'),SP_('mom','👩'),SP_('house','🏠'),SP_('I have a dog','🐶','יש לי כלב'),SP_('The sun is yellow','☀️','השמש צהובה'),SP_('I like milk','🥛','אני אוהב/ת חלב')],
  [SP_('frog','🐸'),SP_('lion','🦁'),SP_('tree','🌳'),SP_('flower','🌸'),SP_('horse','🐴'),SP_('moon','🌙'),SP_('The frog is green','🐸','הצפרדע ירוקה'),SP_('I see five stars','⭐','אני רואה חמישה כוכבים'),SP_('My sister has a rabbit','🐰','לאחותי יש ארנב')],
@@ -401,20 +453,60 @@ const SPEAKS=[
  [SP_('camel','🐪'),SP_('cactus','🌵'),SP_('grandma','👵'),SP_('rainbow','🌈'),SP_('compass','🧭'),SP_('The camel is in the desert','🐪','הגמל במדבר'),SP_('I can ride a horse','🏇','אני יודע/ת לרכוב על סוס'),SP_('The snake is under the stone','🐍','הנחש מתחת לאבן'),SP_('This gift is for you','🎁','המתנה הזאת בשבילך')],
  [SP_('elephant','🐘'),SP_('giraffe','🦒'),SP_('butterfly','🦋'),SP_('doctor','🧑‍⚕️'),SP_('mushroom','🍄'),SP_('The giraffe is taller than the zebra','🦒','הג׳ירפה גבוהה יותר מהזברה'),SP_('The owl sleeps in the day','🦉','הינשוף ישן ביום'),SP_('My dad is very strong','💪','אבא שלי חזק מאוד'),SP_('I am afraid of the spider','🕷️','אני מפחד/ת מהעכביש')],
  [SP_('octopus','🐙'),SP_('dolphin','🐬'),SP_('strawberry','🍓'),SP_('umbrella','☂️'),SP_('sandwich','🥪'),SP_('The octopus has eight legs','🐙','לתמנון יש שמונה רגליים'),SP_('I eat a sandwich at school','🥪','אני אוכל/ת כריך בבית הספר'),SP_('Where are my socks','🧦','איפה הגרביים שלי'),SP_('Yesterday I was very happy','😀','אתמול הייתי מאוד שמח/ה')],
- [SP_('rocket','🚀'),SP_('astronaut','🧑‍🚀'),SP_('telescope','🔭'),SP_('calendar','📅'),SP_('television','📺'),SP_('We live on the earth','🌍','אנחנו גרים על כדור הארץ'),SP_('Can I ask a question','❓','אפשר לשאול שאלה'),SP_('Please clean your room','🧹','בבקשה נקו את החדר שלכם'),SP_('Next year I will fly to the moon','🚀','בשנה הבאה אטוס לירח')]];
+ [SP_('rocket','🚀'),SP_('astronaut','🧑‍🚀'),SP_('telescope','🔭'),SP_('calendar','📅'),SP_('television','📺'),SP_('We live on the earth','🌍','אנחנו גרים על כדור הארץ'),SP_('Can I ask a question','❓','אפשר לשאול שאלה'),SP_('Please clean your room','🧹','בבקשה נקו את החדר שלכם'),SP_('Next year I will fly to the moon','🚀','בשנה הבאה אטוס לירח')],
+ [SP_('chocolate','🍫'),SP_('breakfast','🥞'),SP_('toothbrush','🪥'),SP_('sometimes'),SP_('mirror','🪞'),SP_('I always brush my teeth','🦷','אני תמיד מצחצח/ת שיניים'),SP_('She goes to school at eight','🏫','היא הולכת לבית הספר בשמונה'),SP_('We eat dinner in the evening','🌙','אנחנו אוכלים ארוחת ערב בערב'),SP_('I wake up early','⏰','אני מתעורר/ת מוקדם')],
+ [SP_('wizard','🧙'),SP_('fairy','🧚'),SP_('unicorn','🦄'),SP_('treasure','💰'),SP_('princess','👸'),SP_('Once upon a time','📖','היה היה'),SP_('The fairy gave me a gift','🎁','הפיה נתנה לי מתנה'),SP_('Yesterday we went to the castle','🏰','אתמול הלכנו לטירה'),SP_('The giant slept for one hundred years','😴','הענק ישן מאה שנה')],
+ [SP_('hospital','🏥'),SP_('library','📚'),SP_('museum','🏛️'),SP_('restaurant','🍽️'),SP_('dangerous','🔥'),SP_('Turn left at the corner','⬅️','פנו שמאלה בפינה'),SP_('There is a park near my house','🏞️','יש פארק ליד הבית שלי'),SP_('You must stop at the red light','🛑','אתם חייבים לעצור ברמזור האדום'),SP_('I have a great idea','💡','יש לי רעיון מצוין')],
+ [SP_('volcano','🌋'),SP_('dinosaur','🦖'),SP_('scientist','🧑‍🔬'),SP_('temperature','🌡️'),SP_('carefully','🔪'),SP_('Plants need water to grow','🌱','צמחים צריכים מים כדי לגדול'),SP_('It is cold so I wear a coat','🥶','קר, לכן אני לובש/ת מעיל'),SP_('The turtle walks very slowly','🐢','הצב הולך לאט מאוד'),SP_('The scientist works in a lab','🧑‍🔬','המדען עובד במעבדה')],
+ [SP_('excited','🤩'),SP_('adventure','🗺️'),SP_('secret','🤐'),SP_('together','🤝'),SP_('understand','🧠'),SP_('I am so excited','🤩','אני כל כך נרגש/ת'),SP_('Next week we are going to visit grandma','📅','בשבוע הבא אנחנו הולכים לבקר את סבתא'),SP_('Can you show me how to ride a bike','🚲','את/ה יכול/ה להראות לי איך רוכבים על אופניים'),SP_('Every day I learn new words in English','📚','כל יום אני לומד/ת מילים חדשות באנגלית')]];
+
+/* reading passages (regions 13–14): text, question, answer, options, Hebrew translation. The first 6 are used in levels 1–15. */
+const RD_=(t,q,a,o,he)=>({t,q,a,o,he});
+const READ={12:[
+ RD_('Tom has a small dog. The dog is brown. Its name is Max.','What color is the dog?','brown',['brown','black','white'],'לתום יש כלב קטן. הכלב חום. קוראים לו מקס.'),
+ RD_('Dana wakes up at seven. She eats breakfast and goes to school by bus.','How does Dana go to school?','by bus',['by bus','by car','by bike'],'דנה מתעוררת בשבע. היא אוכלת ארוחת בוקר ונוסעת לבית הספר באוטובוס.'),
+ RD_('Noa likes plants. She has a sunflower and a small tree. She gives them water every morning.','When does Noa give water to her plants?','every morning',['every morning','every night','on Friday'],'נועה אוהבת צמחים. יש לה חמנייה ועץ קטן. היא משקה אותם כל בוקר.'),
+ RD_('The scientist looked in the microscope. She saw a very small insect. It had six legs.','How many legs did the insect have?','six',['six','eight','four'],'המדענית הסתכלה במיקרוסקופ. היא ראתה חרק קטן מאוד. היו לו שש רגליים.'),
+ RD_('It was very hot today, so we went to the beach. We swam in the sea and ate ice cream.','Why did they go to the beach?','because it was hot',['because it was hot','because it was cold','because it was raining'],'היום היה חם מאוד, אז הלכנו לים. שחינו בים ואכלנו גלידה.'),
+ RD_('Ben has two sisters and one brother. His brother is older than him. His sisters are younger.','How many sisters does Ben have?','two',['two','one','three'],'לבן יש שתי אחיות ואח אחד. האח שלו גדול ממנו. האחיות שלו צעירות ממנו.'),
+ RD_('My grandpa found a fossil in the desert. It was a dinosaur bone! He gave it to the museum.','Where is the bone now?','in the museum',['in the museum','in the desert','at home'],'סבא שלי מצא מאובן במדבר. זו הייתה עצם של דינוזאור! הוא נתן אותה למוזיאון.'),
+ RD_('The ice was in the sun for one hour. Now there is only water on the table.','What happened to the ice?','it melted',['it melted','it grew','it froze'],'הקרח היה בשמש שעה אחת. עכשיו יש על השולחן רק מים.'),
+ RD_('Maya wanted to see the volcano, but it was dangerous. So she looked at it from far away.','Why didn\'t Maya go close to the volcano?','it was dangerous',['it was dangerous','it was cold','she was tired'],'מאיה רצתה לראות את הר הגעש, אבל זה היה מסוכן. אז היא הסתכלה עליו מרחוק.'),
+ RD_('In the morning the sky was bright. In the afternoon there was a big storm with thunder.','When was the storm?','in the afternoon',['in the afternoon','in the morning','at night'],'בבוקר השמיים היו בהירים. אחר הצהריים הייתה סערה גדולה עם רעמים.'),
+ RD_('Dan carefully carried the heavy box. Inside the box there were rocks and crystals.','What was inside the box?','rocks and crystals',['rocks and crystals','books','toys'],'דן סחב בזהירות את הקופסה הכבדה. בתוך הקופסה היו אבנים וגבישים.'),
+ RD_('The seed was in the ground for two weeks. Then a small green plant came up. Now it is growing every day.','What came up from the ground?','a small green plant',['a small green plant','a big tree','a flower'],'הזרע היה באדמה שבועיים. אז צץ צמח ירוק וקטן. עכשיו הוא גדל כל יום.')],
+13:[
+ RD_('Lily wanted a dog for a long time. On her birthday, her parents gave her a small white puppy. Lily was so excited that she jumped and laughed.','How did Lily feel?','excited',['excited','bored','scared'],'לילי רצתה כלב הרבה זמן. ביום ההולדת שלה ההורים נתנו לה גור לבן וקטן. לילי כל כך התרגשה שהיא קפצה וצחקה.'),
+ RD_('Every Saturday, Omer and his dad go to the park. They play football and then eat sandwiches under a big tree.','What do they do after football?','they eat sandwiches',['they eat sandwiches','they go swimming','they watch TV'],'כל שבת עומר ואבא שלו הולכים לפארק. הם משחקים כדורגל ואחר כך אוכלים כריכים מתחת לעץ גדול.'),
+ RD_('Yesterday the school had a science fair. Noa made a small volcano. Everyone was surprised when it started to smoke!','What did Noa make?','a small volcano',['a small volcano','a robot','a balloon'],'אתמול היה בבית הספר יריד מדע. נועה הכינה הר געש קטן. כולם הופתעו כשהוא התחיל לעשן!'),
+ RD_('Sam forgot his lunch at home. His friend Ben shared his sandwich with him. Sam said, "Thank you! You are a good friend."','Why did Sam need help?','he forgot his lunch',['he forgot his lunch','he lost his bag','he was sick'],'סאם שכח את האוכל שלו בבית. החבר שלו בן חלק איתו את הכריך שלו. סאם אמר: "תודה! אתה חבר טוב."'),
+ RD_('The balloon flew higher and higher. It went over the houses, over the trees, and into the clouds. Nobody saw it again.','Where did the balloon go at the end?','into the clouds',['into the clouds','into the sea','into a tree'],'הבלון עף גבוה יותר ויותר. הוא עבר מעל הבתים, מעל העצים, ונכנס לעננים. אף אחד לא ראה אותו שוב.'),
+ RD_('Grandma is going to visit us next week. She is going to sleep in my room, so I am going to sleep on the sofa.','Where is the child going to sleep?','on the sofa',['on the sofa','in my room','at grandma\'s house'],'סבתא באה לבקר אותנו בשבוע הבא. היא תישן בחדר שלי, לכן אני אישן על הספה.'),
+ RD_('Dan was worried before the test. He studied every evening for a week. When he got the test back, he had 100!','Why did Dan get 100?','he studied every evening',['he studied every evening','the test was easy','he was lucky'],'דן היה מודאג לפני המבחן. הוא למד כל ערב במשך שבוע. כשקיבל את המבחן בחזרה, היה לו 100!'),
+ RD_('In the morning it was sunny, so we went to the beach. In the afternoon it started to rain, so we went home and played games.','What did they do when it rained?','they played games at home',['they played games at home','they swam in the sea','they went to the park'],'בבוקר היה שמשי, אז הלכנו לים. אחר הצהריים התחיל לרדת גשם, אז הלכנו הביתה ושיחקנו במשחקים.'),
+ RD_('Maya and her brother found a map in an old box. The map showed a secret place in the forest. They decided to go on an adventure.','Where did they find the map?','in an old box',['in an old box','in the forest','at school'],'מאיה ואחיה מצאו מפה בקופסה ישנה. המפה הראתה מקום סודי ביער. הם החליטו לצאת להרפתקה.'),
+ RD_('My cat is very calm. She sleeps most of the day. But at night she runs around the house and plays with my socks!','When does the cat play?','at night',['at night','in the morning','all day'],'החתולה שלי רגועה מאוד. היא ישנה רוב היום. אבל בלילה היא רצה בכל הבית ומשחקת עם הגרביים שלי!'),
+ RD_('Tom is learning to play the guitar. At first it was difficult, but he practiced every day. Now he can play three songs.','How many songs can Tom play now?','three',['three','two','ten'],'תום לומד לנגן בגיטרה. בהתחלה היה קשה, אבל הוא התאמן כל יום. עכשיו הוא יודע לנגן שלושה שירים.'),
+ RD_('The little bird was lonely. One day another bird came to its tree. They sang together, and the little bird was never lonely again.','Why was the little bird not lonely anymore?','another bird came',['another bird came','it flew away','it found food'],'הציפור הקטנה הייתה בודדה. יום אחד ציפור אחרת הגיעה לעץ שלה. הן שרו ביחד, והציפור הקטנה אף פעם לא הייתה בודדה יותר.')]};
+
 const HE=w=>W[w]?W[w].he:(SPEAKS.flat().find(x=>x.t===w)||{}).he||'';
 const ALT={bee:['be','b','bea','bi'],cat:['kat','cut'],sea:['see','c'],two:['to','too'],one:['won'],four:['for'],eight:['ate'],red:['read'],sun:['son'],eye:['i'],nose:['knows'],blue:['blew'],hi:['high'],write:['right','rite'],ate:['eight'],ant:['aunt'],pear:['pair'],night:['knight'],key:['ki','kee'],sky:['ski'],whale:['wail','well'],rose:['rows'],wolf:['woolf'],dice:['dies'],earth:['us']};
 const NUMW={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'};
-const SKILL={pic:'תמונה ← מילה',en2he:'אנגלית ← עברית',he2en:'עברית ← אנגלית',listen:'הקשבה',spell:'איות משמיעה',sentence:'השלמת משפט',order:'בניית משפט',speak:'דיבור'};
+const SKILL={pic:'תמונה ← מילה',en2he:'אנגלית ← עברית',he2en:'עברית ← אנגלית',listen:'הקשבה',spell:'איות משמיעה',sentence:'השלמת משפט',order:'בניית משפט',read:'קריאה',speak:'דיבור'};
 
 /* ================= LEVELS & REGIONS ================= */
 const T10=['pic','spell','sent','speak','mix','pic','spell','sent','speak','boss'];
 const T20=['pic','spell','sent','speak','mix','pic','spell','sent','spell','mix','pic','spell','sent','speak','mix','pic','sent','spell','mix','boss'];
+const T30=['pic','spell','sent','speak','mix','pic','spell','sent','spell','mix','pic','sent','spell','speak','mix','pic','spell','sent','sent','mix','pic','spell','sent','speak','mix','pic','spell','sent','mix','boss'];
+const T30R=T30.map((t,k)=>[5,11,18,25].includes(k)?'read':t);
 const REG=[{name:'כפר ההתחלה',types:['pic','spell','sent','speak','boss'],h0:99,s0:8},{name:'היער',types:T10,h0:12,s0:8},{name:'העיר',types:T10,h0:12,s0:8},{name:'החוף',types:T10,h0:12,s0:8},{name:'הרי השלג',types:T10,h0:12,s0:8},
- {name:'המדבר',types:T20,h0:16,s0:10,hard:1},{name:'הג׳ונגל',types:T20,h0:16,s0:10,hard:1},{name:'מתחת לים',types:T20,h0:16,s0:10,hard:1},{name:'החלל',types:T20,h0:16,s0:10,hard:1}];
+ {name:'המדבר',types:T20,h0:16,s0:10,hard:1},{name:'הג׳ונגל',types:T20,h0:16,s0:10,hard:1},{name:'מתחת לים',types:T20,h0:16,s0:10,hard:1},{name:'החלל',types:T20,h0:16,s0:10,hard:1},
+ {name:'ארץ הממתקים',types:T30,h0:20,s0:12,hard:1,tier:2},{name:'הטירה הקסומה',types:T30,h0:20,s0:12,hard:1,tier:3},{name:'עיר הרובוטים',types:T30,h0:20,s0:12,hard:1,tier:4},
+ {name:'הר הגעש',types:T30R,h0:20,s0:12,p0:6,hard:1,tier:5},{name:'ממלכת העננים',types:T30R,h0:20,s0:12,p0:6,hard:1,tier:6}];
+REG.forEach(g=>{if(g.tier==null)g.tier=g.hard?1:0});
 const TYPE={pic:{ic:'🖼️',t:'תמונות ותרגום',d:'מתאימים תמונות ומילים, ומתרגמים בין עברית לאנגלית'},spell:{ic:'🎧',t:'שומעים ומאייתים',d:'מקשיבים למילה ובונים אותה מאותיות'},sent:{ic:'🧩',t:'משפטים',d:'בוחרים את המילה החסרה, ובאזורים המתקדמים גם מסדרים מילים למשפט'},
- speak:{ic:'🎤',t:'אומרים בקול',d:'בונוס: קוראים ואומרים בקול. לא חובה כדי להתקדם'},mix:{ic:'🐲',t:'שלב משולב',d:'קצת מכל סוג: תמונות, איות ומשפטים'},boss:{ic:'🐲',t:'שומר האזור',d:'שלב משולב גדול. צריך 60% תשובות נכונות כדי לנצח'}};
-const LVS=[];REG.forEach((g,r)=>g.types.forEach((type,k)=>LVS.push({id:'l'+(LVS.length+1),n:LVS.length+1,r,k,type,hard:!!g.hard,half:g.types.length>5&&k>=g.types.length/2?1:0})));
+ speak:{ic:'🎤',t:'אומרים בקול',d:'בונוס: קוראים ואומרים בקול. לא חובה כדי להתקדם'},mix:{ic:'🐲',t:'שלב משולב',d:'קצת מכל סוג: תמונות, איות ומשפטים'},boss:{ic:'🐲',t:'שומר האזור',d:'שלב משולב גדול. צריך 60% עד 70% תשובות נכונות כדי לנצח'},read:{ic:'📖',t:'קריאה',d:'קוראים קטע קצר באנגלית ועונים על שאלה'}};
+const LVS=[];REG.forEach((g,r)=>g.types.forEach((type,k)=>LVS.push({id:'l'+(LVS.length+1),n:LVS.length+1,r,k,type,hard:!!g.hard,tier:g.tier,half:g.types.length>5&&k>=g.types.length/2?1:0})));
 const FIRST=REG.map((g,r)=>LVS.findIndex(l=>l.r===r));
 const need=r=>REG[r].types.length*2;
 const regStars=(r,p)=>LVS.reduce((s,l)=>s+(l.r===r?(p.stars[l.id]||0):0),0);
@@ -428,6 +520,7 @@ const SHOP=[
  {id:'ninja',cat:'char',name:'נינג׳ה',price:80},{id:'robot',cat:'char',name:'רובוט',price:100},{id:'knight',cat:'char',name:'אביר',price:120},
  {id:'cap',cat:'hat',name:'כובע מצחייה',price:20},{id:'flowers',cat:'hat',name:'זר פרחים',price:25},{id:'crown',cat:'hat',name:'כתר',price:30},{id:'wizard',cat:'hat',name:'כובע קוסם',price:40},
  {id:'pirate',cat:'char',name:'פיראט',price:200},{id:'spaceman',cat:'char',name:'אסטרונאוט',price:300},
+ {id:'goldknight',cat:'char',name:'אביר הזהב',price:5000,prem:1},{id:'dragonwar',cat:'char',name:'לוחם הדרקון',price:10000,prem:1},{id:'legend',cat:'char',name:'האגדה הקוסמית',price:20000,prem:1},
  {id:'tophat',cat:'hat',name:'מגבעת',price:100},{id:'pirhat',cat:'hat',name:'כובע פיראטים',price:120},{id:'horn',cat:'hat',name:'קרן חד־קרן',price:180},
  {id:'puppy',cat:'pet',name:'כלבלב',price:50,e:'🐶'},{id:'kitty',cat:'pet',name:'חתלתול',price:50,e:'🐱'},{id:'dragon',cat:'pet',name:'דרקון קטן',price:90,e:'🐲'},{id:'owlpet',cat:'pet',name:'ינשוף',price:120,e:'🦉'},{id:'panda',cat:'pet',name:'פנדה',price:150,e:'🐼'},{id:'unicorn',cat:'pet',name:'חד־קרן',price:220,e:'🦄'},
  {id:'hint',cat:'tool',name:'רמז',price:10,e:'🪄',d:'מעלים תשובות שגויות או מגלה אות'},{id:'shield',cat:'tool',name:'מגן',price:15,e:'🛡️',d:'הטעות הראשונה בשלב לא נספרת'},{id:'double',cat:'tool',name:'שיקוי כפול',price:40,e:'⚡',d:'מפעילים בתוך שלב: נקודות ומטבעות כפולים עד סוף השלב'},
@@ -528,7 +621,8 @@ const starSvg=on=>`<svg viewBox="-12 -12 24 24"><path d="${STAR}" fill="${on?'#f
 
 /* ================= CHARACTERS ================= */
 const CH={noa:{skin:'#f6cfa6',hair:'#7a3e1d',shirt:'#ff5a7a',st:'pony'},ido:{skin:'#e0a679',hair:'#2b1a10',shirt:'#3d8bff',st:'short'},tamar:{skin:'#9a6243',hair:'#1e120a',shirt:'#ffb81c',st:'curly'},
- ninja:{skin:'#f1c79c',shirt:'#34344f',st:'ninja'},robot:{st:'robot'},knight:{skin:'#f3caa0',shirt:'#7d8a9a',st:'knight'},pirate:{skin:'#e8b48a',shirt:'#e63946',st:'pirate'},spaceman:{skin:'#f3caa0',hair:'#6b3b1f',shirt:'#eef2f7',st:'space'}};
+ ninja:{skin:'#f1c79c',shirt:'#34344f',st:'ninja'},robot:{st:'robot'},knight:{skin:'#f3caa0',shirt:'#7d8a9a',st:'knight'},pirate:{skin:'#e8b48a',shirt:'#e63946',st:'pirate'},spaceman:{skin:'#f3caa0',hair:'#6b3b1f',shirt:'#eef2f7',st:'space'},
+ goldknight:{skin:'#f3caa0',shirt:'#e8b923',st:'knight',helm:'#ffd23f',emb:1,aura:'#ffd23f'},dragonwar:{skin:'#f1c79c',shirt:'#3fae5a',st:'drag',aura:'#62d47d'},legend:{skin:'#ffe0c2',hair:'#e6f3ff',shirt:'#3b2a7a',st:'legend',aura:'#a98bff'}};
 const O='stroke="#2a1b3d" stroke-width="3" stroke-linejoin="round"';
 function hat(h){
  if(h==='crown')return `<path d="M30 22 L33 1 L42 13 L50 -5 L58 13 L67 1 L70 22Z" fill="#ffd23f" ${O}/><circle cx="50" cy="12" r="3.5" fill="#ff5a7a"/>`;
@@ -539,18 +633,20 @@ function hat(h){
  if(h==='pirhat')return `<path d="M10 30 Q50 -16 90 30 Q50 17 10 30Z" fill="#2a1b3d" stroke="#fff" stroke-width="1.5"/><circle cx="50" cy="11" r="5" fill="#fff"/><path d="M44 19 L56 24 M56 19 L44 24" stroke="#fff" stroke-width="2"/>`;
  if(h==='horn')return `<path d="M43 18 L50 -18 L57 18Z" fill="#ffe28a" ${O}/><path d="M45 8 L55 4 M46 -2 L54 -5" stroke="#e2a400" stroke-width="2"/>`;
  return ''}
-function av(c,h){const k=CH[c]||CH.noa;let s=`<ellipse cx="50" cy="114" rx="28" ry="6" fill="#2a1b3d" opacity=".2"/><ellipse cx="40" cy="108" rx="9" ry="6" fill="#2a1b3d"/><ellipse cx="60" cy="108" rx="9" ry="6" fill="#2a1b3d"/>`;
+function av(c,h){const k=CH[c]||CH.noa;let s=(k.aura?`<defs><radialGradient id="au_${c}"><stop offset="0" stop-color="${k.aura}" stop-opacity=".85"/><stop offset="1" stop-color="${k.aura}" stop-opacity="0"/></radialGradient><linearGradient id="cape" x1="0" x2="1"><stop offset="0" stop-color="#ff5a7a"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".65" stop-color="#2fb866"/><stop offset="1" stop-color="#4fb3ff"/></linearGradient></defs><circle cx="50" cy="58" r="58" fill="url(#au_${c})"/>${[[8,20],[90,30],[14,86],[88,94],[50,-10]].map(([x,y])=>`<path transform="translate(${x},${y}) scale(.35)" d="${STAR}" fill="#fff"/>`).join('')}`:'')+(k.st==='legend'?`<path d="M26 74 Q50 64 74 74 L88 114 Q50 106 12 114Z" fill="url(#cape)" ${O}/>`:'')+(k.st==='drag'?`<path d="M68 100 Q94 100 96 82 Q88 92 70 90Z" fill="#3fae5a" ${O}/>`:'')+`<ellipse cx="50" cy="114" rx="28" ry="6" fill="#2a1b3d" opacity=".2"/><ellipse cx="40" cy="108" rx="9" ry="6" fill="#2a1b3d"/><ellipse cx="60" cy="108" rx="9" ry="6" fill="#2a1b3d"/>`;
  if(k.st==='robot'){s+=`<rect x="28" y="72" width="44" height="36" rx="10" fill="#8fa0b8" ${O}/><circle cx="50" cy="90" r="6" fill="#ff5a7a" ${O}/><line x1="50" y1="18" x2="50" y2="6" ${O}/><circle cx="50" cy="5" r="5" fill="#ff5a7a" ${O}/><rect x="17" y="18" width="66" height="56" rx="17" fill="#c7d2e2" ${O}/><rect x="25" y="31" width="50" height="25" rx="11" fill="#2a1b3d"/><circle cx="39" cy="43" r="6" fill="#5ff0ff"/><circle cx="61" cy="43" r="6" fill="#5ff0ff"/><rect x="38" y="62" width="24" height="5" rx="2.5" fill="#2a1b3d"/>`;return s+hat(h)}
- s+=`<rect x="29" y="72" width="42" height="36" rx="14" fill="${k.shirt}" ${O}/>${k.st==='space'?`<rect x="40" y="80" width="20" height="14" rx="3" fill="#7db4ff" stroke="#2a1b3d" stroke-width="2"/>`:''}<ellipse cx="27" cy="88" rx="7" ry="10" fill="${k.skin}" ${O}/><ellipse cx="73" cy="88" rx="7" ry="10" fill="${k.skin}" ${O}/>`;
+ s+=`<rect x="29" y="72" width="42" height="36" rx="14" fill="${k.shirt}" ${O}/>${k.st==='space'?`<rect x="40" y="80" width="20" height="14" rx="3" fill="#7db4ff" stroke="#2a1b3d" stroke-width="2"/>`:''}${k.emb?`<path d="M50 79 L57 83 L55 92 L45 92 L43 83Z" fill="#ff5a7a" stroke="#2a1b3d" stroke-width="2"/>`:''}${k.st==='drag'?`<ellipse cx="50" cy="93" rx="11" ry="12" fill="#ffe28a" stroke="#2a1b3d" stroke-width="2"/>`:''}${k.st==='legend'?`<g fill="#fff"><circle cx="40" cy="82" r="1.6"/><circle cx="58" cy="88" r="1.3"/><circle cx="47" cy="98" r="1.8"/><circle cx="62" cy="100" r="1.2"/></g>`:''}<ellipse cx="27" cy="88" rx="7" ry="10" fill="${k.skin}" ${O}/><ellipse cx="73" cy="88" rx="7" ry="10" fill="${k.skin}" ${O}/>`;
  if(k.st==='pony')s+=`<circle cx="83" cy="33" r="11" fill="${k.hair}" ${O}/>`;
  if(k.st==='curly')s+=[[21,42],[26,25],[40,14],[60,14],[74,25],[79,42]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="${k.hair}" ${O}/>`).join('');
  s+=`<circle cx="50" cy="46" r="31" fill="${k.st==='ninja'?'#34344f':k.skin}" ${O}/>`;
  if(k.st==='ninja')s+=`<rect x="22" y="36" width="56" height="22" rx="11" fill="${k.skin}" ${O}/><rect x="19" y="25" width="62" height="7" rx="3.5" fill="#ff5a7a" ${O}/><path d="M80 28 l15 -7 l-4 10 l9 3 z" fill="#ff5a7a" ${O}/>`;
  if(k.st==='pony')s+=`<path d="M19 46 Q19 13 50 13 Q81 13 81 46 Q74 28 56 30 Q46 22 34 30 Q24 34 19 46Z" fill="${k.hair}" ${O}/>`;
  if(k.st==='pirate')s+=`<path d="M18 42 Q19 12 50 12 Q81 12 82 42 Q66 30 50 30 Q34 30 18 42Z" fill="#e63946" ${O}/><circle cx="38" cy="22" r="2.5" fill="#fff"/><circle cx="52" cy="18" r="2.5" fill="#fff"/><circle cx="65" cy="23" r="2.5" fill="#fff"/><path d="M80 34 l14 -4 l-6 10 z" fill="#e63946" ${O}/>`;
- if(k.st==='short'||k.st==='space')s+=`<path d="M19 44 Q18 12 50 12 Q82 12 81 44 Q76 26 62 27 Q54 20 44 26 Q30 24 19 44Z" fill="${k.hair}" ${O}/>`;
+ if(k.st==='short'||k.st==='space'||k.st==='legend')s+=`<path d="M19 44 Q18 12 50 12 Q82 12 81 44 Q76 26 62 27 Q54 20 44 26 Q30 24 19 44Z" fill="${k.hair}" ${O}/>`;
  if(k.st==='curly')s+=[[31,24],[43,19],[57,19],[69,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${k.hair}"/>`).join('');
- if(k.st==='knight')s+=`<path d="M17 50 Q17 12 50 12 Q83 12 83 50 L75 50 Q74 33 50 33 Q26 33 25 50Z" fill="#c9d3de" ${O}/><path d="M50 13 Q55 -5 72 -7 Q63 4 60 14Z" fill="#ff5a7a" ${O}/>`;
+ if(k.st==='knight')s+=`<path d="M17 50 Q17 12 50 12 Q83 12 83 50 L75 50 Q74 33 50 33 Q26 33 25 50Z" fill="${k.helm||'#c9d3de'}" ${O}/><path d="M50 13 Q55 -5 72 -7 Q63 4 60 14Z" fill="#ff5a7a" ${O}/>${k.helm?`<path d="M30 40 Q50 30 70 40" stroke="#fff6c2" stroke-width="3" fill="none" stroke-linecap="round"/>`:''}`;
+ if(k.st==='drag')s+=`<path d="M28 20 Q18 2 24 -8 Q32 6 37 15Z M72 20 Q82 2 76 -8 Q68 6 63 15Z" fill="#fff4d6" ${O}/><path d="M15 56 Q13 10 50 10 Q87 10 85 56 Q79 30 50 30 Q21 30 15 56Z" fill="#3fae5a" ${O}/><path d="M42 11 L50 -1 L58 11Z" fill="#ffd23f" ${O}/><circle cx="36" cy="20" r="3" fill="#fff"/><circle cx="64" cy="20" r="3" fill="#fff"/><circle cx="36" cy="20" r="1.5" fill="#2a1b3d"/><circle cx="64" cy="20" r="1.5" fill="#2a1b3d"/>`;
+ if(k.st==='legend'&&!h)s+=[[24,16],[36,5],[50,0],[64,5],[76,16]].map(([x,y])=>`<path transform="translate(${x},${y}) scale(.5)" d="${STAR}" fill="#ffd23f" stroke="#2a1b3d" stroke-width="2.4"/>`).join('');
  const y=k.st==='ninja'?47:50;
  s+=`<ellipse cx="39" cy="${y}" rx="5" ry="6.5" fill="#2a1b3d"/><ellipse cx="61" cy="${y}" rx="5" ry="6.5" fill="#2a1b3d"/><circle cx="41" cy="${y-3}" r="2" fill="#fff"/><circle cx="63" cy="${y-3}" r="2" fill="#fff"/>`;
  if(k.st==='pirate')s+=`<path d="M22 38 L82 60" stroke="#2a1b3d" stroke-width="2.5"/><ellipse cx="61" cy="50" rx="8.5" ry="8" fill="#2a1b3d"/>`;
@@ -631,7 +727,7 @@ const SPL=spline(POS,14),SAMP=SPL.out,IDX=SPL.idx;
 const RIV=[MH];for(let r=1;r<REG.length;r++)RIV[r]=(POS[FIRST[r]+1][1]+POS[FIRST[r]][1])/2;RIV.push(0);   // RIV[r] = bottom edge of region r
 const BX=[];for(let r=1;r<REG.length;r++){let best=1e9,bx=180;for(let k=IDX[FIRST[r]];k<=IDX[FIRST[r]+1];k++){const d=Math.abs(SAMP[k][1]-RIV[r]);if(d<best){best=d;bx=SAMP[k][0]}}BX[r]=bx}
 let sd=17;const sr=()=>(sd=(sd*9301+49297)%233280)/233280;
-const THEME=[['#a3e874','#5fb83a'],['#6cc25a','#3d8a38'],['#efe6d3','#d5c8ad'],['#ffe9ad','#f3cd74'],['#f6f9ff','#cfe0f4'],['#ffe0a3','#f0ae5e'],['#4cb050','#1e6b32'],['#7fd3ff','#2a6cc2'],['#3a2a6b','#120b2b']];
+const THEME=[['#a3e874','#5fb83a'],['#6cc25a','#3d8a38'],['#efe6d3','#d5c8ad'],['#ffe9ad','#f3cd74'],['#f6f9ff','#cfe0f4'],['#ffe0a3','#f0ae5e'],['#4cb050','#1e6b32'],['#7fd3ff','#2a6cc2'],['#3a2a6b','#120b2b'],['#ffe3f1','#ff9fcd'],['#e4d8ff','#9a7bf0'],['#d9f1f5','#79aebd'],['#ffc09a','#a8391f'],['#f2fbff','#9fd3ff']];
 const DEFS=`<defs>${THEME.map((c,i)=>`<linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')}
 <g id="tr"><ellipse cx="0" cy="4" rx="15" ry="5" fill="#2a1b3d" opacity=".18"/><rect x="-3.5" y="-8" width="7" height="12" rx="2" fill="#8a5a2b" stroke="#2a1b3d" stroke-width="2"/><circle cx="0" cy="-21" r="15" fill="#2fa84f" stroke="#2a1b3d" stroke-width="2.5"/><circle cx="-5" cy="-26" r="6" fill="#62d47d"/></g>
 <g id="pn"><ellipse cy="4" rx="13" ry="4" fill="#2a1b3d" opacity=".2"/><rect x="-3" y="-6" width="6" height="10" fill="#7a4a22"/><path d="M0 -46 L15 -20 L8 -20 L18 -4 L-18 -4 L-8 -20 L-15 -20Z" fill="#1d6f3d" stroke="#2a1b3d" stroke-width="2.5" stroke-linejoin="round"/></g>
@@ -649,6 +745,11 @@ function decor(r,x,y){const q=sr();x=x.toFixed(0);y=y.toFixed(0);
  if(r===5)return q<.35?E(['🌵'],30):q<.6?`<g transform="translate(${x},${y})"><path d="M-24 0 L0 -34 L24 0Z" fill="#e9b45f" stroke="#2a1b3d" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 -34 L24 0 L8 0Z" fill="#c98f3e"/></g>`:q<.8?E(['🐪','🦂','🦎']):`<ellipse cx="${x}" cy="${y}" rx="12" ry="7" fill="#b9a58a" stroke="#2a1b3d" stroke-width="2"/>`;
  if(r===6)return q<.5?`<use href="#tr" transform="translate(${x},${y}) scale(1.15)"/>`:q<.72?E(['🌴'],32):E(['🦜','🐒','🦋','🌺','🐍']);
  if(r===7)return q<.35?`<g transform="translate(${x},${y})"><path d="M0 0 C-8 -12 8 -20 0 -32 C-8 -40 6 -48 0 -56" stroke="#2fa84f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M8 0 C2 -10 14 -16 8 -28" stroke="#62d47d" stroke-width="4" fill="none" stroke-linecap="round"/></g>`:q<.55?`<g fill="none" stroke="#fff" stroke-width="2" opacity=".8"><circle cx="${x}" cy="${y}" r="6"/><circle cx="${+x+9}" cy="${y-12}" r="4"/><circle cx="${+x+2}" cy="${y-22}" r="3"/></g>`:E(['🐠','🐡','🪸','🦑','🐢']);
+ if(r===9)return q<.4?`<g transform="translate(${x},${y})"><rect x="-1.5" y="-4" width="3" height="22" fill="#fff" stroke="#2a1b3d" stroke-width="1.5"/><circle cy="-12" r="12" fill="${['#ff5a7a','#7b5cff','#2fb8c8'][rnd(3)]}" stroke="#2a1b3d" stroke-width="2.5"/><path d="M-6 -12 a6 6 0 1 1 6 6" stroke="#fff" stroke-width="3" fill="none"/></g>`:E(['🍭','🧁','🍩','🍬','🍪']);
+ if(r===10)return q<.35?`<g transform="translate(${x},${y})"><rect x="-10" y="-40" width="20" height="40" fill="#cfc4ea" stroke="#2a1b3d" stroke-width="2.5"/><path d="M-13 -40 L0 -60 L13 -40Z" fill="#7b5cff" stroke="#2a1b3d" stroke-width="2.5" stroke-linejoin="round"/><rect x="-4" y="-28" width="8" height="10" rx="4" fill="#ffd23f"/></g>`:E(['✨','🔮','🦄','🧚','🍄']);
+ if(r===11){if(q<.45){const h=46+Math.floor(sr()*40);let w='';for(let wy=-h+8;wy<-8;wy+=12)w+=`<rect x="-10" y="${wy}" width="20" height="4" fill="#5ff0ff" opacity=".8"/>`;return `<g transform="translate(${x},${y})"><rect x="-15" y="${-h}" width="30" height="${h}" rx="4" fill="#4b5b72" stroke="#2a1b3d" stroke-width="2.5"/>${w}<line x1="0" y1="${-h}" x2="0" y2="${-h-10}" stroke="#2a1b3d" stroke-width="2"/><circle cy="${-h-12}" r="3" fill="#ff5a7a"/></g>`}return E(['🤖','🛸','📡','🚁'])}
+ if(r===12)return q<.3?E(['🌋'],34):q<.55?`<ellipse cx="${x}" cy="${y}" rx="26" ry="11" fill="#ff7a1a" stroke="#7a1f0e" stroke-width="3"/>`:q<.75?`<ellipse cx="${x}" cy="${y}" rx="13" ry="8" fill="#6b4a3a" stroke="#2a1b3d" stroke-width="2"/>`:E(['🦖','🔥','🪨']);
+ if(r===13)return q<.45?`<use href="#cl" transform="translate(${x-20},${y}) scale(.8)"/>`:E(['🎈','🌈','🕊️','🪁','⭐']);
  return q<.45?`<g fill="#fff"><circle cx="${x}" cy="${y}" r="1.8"/><circle cx="${+x+14}" cy="${y-9}" r="1.2"/><circle cx="${x-11}" cy="${y-16}" r="1.5"/><circle cx="${+x+6}" cy="${y-26}" r="1"/></g>`:E(['🪐','🌟','🛸','☄️','✨'])}
 const ROAD='M'+SAMP.map(([x,y])=>x.toFixed(1)+' '+y.toFixed(1)).join(' L');
 let STATIC=DEFS+REG.map((g,r)=>`<rect x="0" y="${RIV[r+1]}" width="360" height="${RIV[r]-RIV[r+1]}" fill="url(#g${r})"/>`).join('');
@@ -728,18 +829,22 @@ function pickWords(pool,n){if(n<=0)return[];const a=wordAcc();return pool.map(w=
 function qChoice(w,mode,pool){if(mode==='listen'&&!canSpeak())mode='pic';if((mode==='pic'||mode==='listen')&&!W[w].e)mode=rnd(2)?'he2en':'en2he';
  const needE=mode==='pic'||mode==='listen',cand=shuffle(pool.filter(x=>x!==w&&W[x].he!==W[w].he&&(!needE||W[x].e)));
  return {kind:'choice',mode,word:w,skill:mode,answer:w,opts:shuffle([w,...cand.slice(0,3)])}}
-const qSpell=(w,hard)=>{const L=w.split(''),dec=shuffle('abcdefghiklmnoprstuwy'.split('').filter(c=>!L.includes(c))).slice(0,(w.length<=4?2:3)+(hard?1:0));return {kind:'spell',word:w,skill:'spell',tiles:shuffle([...L,...dec])}};
+const qSpell=(w,tier)=>{const L=w.toLowerCase().split(''),dec=shuffle('abcdefghiklmnoprstuwy'.split('').filter(c=>!L.includes(c))).slice(0,(w.length<=4?2:3)+(tier>=1?1:0)+(tier>=4?1:0));return {kind:'spell',word:w,skill:'spell',tiles:shuffle([...w.split(''),...dec])}};
 const qSent=s=>({kind:'sent',skill:'sentence',word:s.a,answer:s.a,s:s.s,e:s.e,he:s.he,opts:shuffle(s.o)});
 const qOrder=s=>{const full=s.s.replace('___',s.a),words=full.split(' ');return {kind:'order',skill:'order',word:s.a,full,words,e:s.e,he:s.he,tiles:shuffle(words)}};
-const canOrder=s=>s.s.split(' ').length<=8;
-const NQ=hard=>hard?{pic:10,spell:7,sent:10,mix:[4,3,4],boss:[5,4,6]}:{pic:8,spell:6,sent:8,mix:[4,3,3],boss:[5,3,4]};
-const SPLEN=[4,5,6,6,8,8,9,10,10];
+const canOrder=s=>s.s.split(' ').length<=9&&!/"/.test(s.s);
+const qRead=(x,id)=>({kind:'read',skill:'read',word:'story '+id,answer:x.a,t:x.t,q:x.q,he:x.he,opts:shuffle(x.o)});
+const bossNeed=tier=>tier>=4?.7:tier>=2?.65:.6;
+const NQ=t=>[{pic:8,spell:6,sent:8,mix:[4,3,3],boss:[5,3,4]},{pic:10,spell:7,sent:10,mix:[4,3,4],boss:[5,4,6]},{pic:10,spell:8,sent:10,mix:[4,4,4],boss:[5,4,7]},
+ {pic:11,spell:8,sent:11,mix:[4,4,5],boss:[6,4,7]},{pic:12,spell:9,sent:12,mix:[5,4,5],boss:[6,5,8]},{pic:12,spell:9,sent:12,mix:[5,4,5],boss:[6,5,7],read:6,bossRead:2},{pic:12,spell:10,sent:12,mix:[5,4,6],boss:[6,5,7],read:7,bossRead:3}][+t||0];
+const SPLEN=[4,5,6,6,8,8,9,10,10,10,10,11,12,12];
 const MODES=[['pic','pic','listen','listen','en2he','en2he','he2en','he2en'],['pic','listen','listen','en2he','he2en','he2en','he2en','en2he'],['listen','listen','listen','en2he','he2en','he2en','he2en','pic']];
-function makeLevel(L){const r=L.r,cur=regWords(r,L.half),rev=reviewWords(r),pool=[...regWords(r,1),...rev],rv=r>0,H=L.hard,MS=MODES[(H?1:0)+L.half];
+function makeLevel(L){const r=L.r,cur=regWords(r,L.half),rev=reviewWords(r),pool=[...regWords(r,1),...rev],rv=r>0,T=L.tier,MS=MODES[T>=3?2:(T?1:0)+L.half];
  const choices=n=>{const nr=rv?Math.round(n/4):0,ws=shuffle([...pickWords(cur,n-nr),...pickWords(rev,nr)]),m=shuffle([...MS,...MS]);return ws.map((w,i)=>qChoice(w,m[i],pool))};
- const spells=n=>{const c=cur.filter(w=>w.length<=SPLEN[r]),o=rev.filter(w=>w.length<=SPLEN[r]),nr=rv?Math.max(1,Math.round(n/5)):0;return shuffle([...pickWords(c,n-nr),...pickWords(o,nr)]).map(w=>qSpell(w,H))};
- const sents=n=>{const own=SENT[r].slice(0,L.half?99:REG[r].s0),old=rv?SENT[r-1]:[],nr=rv?Math.round(n/4):0;return shuffle([...shuffle(own).slice(0,n-nr),...shuffle(old).slice(0,nr)]).map((x,i)=>H&&i%2&&canOrder(x)?qOrder(x):qSent(x))};
- const N=NQ(H);
+ const spells=n=>{const c=cur.filter(w=>w.length<=SPLEN[r]),o=rev.filter(w=>w.length<=SPLEN[r]),nr=rv?Math.max(1,Math.round(n/5)):0;return shuffle([...pickWords(c,n-nr),...pickWords(o,nr)]).map(w=>qSpell(w,T))};
+ const sents=n=>{const own=SENT[r].slice(0,L.half?99:REG[r].s0),old=rv?SENT[r-1]:[],nr=rv?Math.round(n/4):0;return shuffle([...shuffle(own).slice(0,n-nr),...shuffle(old).slice(0,nr)]).map((x,i)=>T&&(T>=3?i%3!==0:i%2)&&canOrder(x)?qOrder(x):qSent(x))};
+ const reads=n=>{const all=(READ[r]||[]).map((x,i)=>[x,i+1]),pool=L.half?all:all.slice(0,REG[r].p0||6);return shuffle(pool).slice(0,n).map(([x,i])=>qRead(x,(r+1)+'-'+i))};
+ const N=NQ(T);
  switch(L.type){
   case 'pic':return choices(N.pic);
   case 'spell':return spells(N.spell);
@@ -747,7 +852,8 @@ function makeLevel(L){const r=L.r,cur=regWords(r,L.half),rev=reviewWords(r),pool
   case 'speak':{const sp=SPEAKS[r],w=shuffle(sp.filter(x=>!x.t.includes(' '))),s=shuffle(sp.filter(x=>x.t.includes(' ')));
    return (L.half?[...w.slice(0,3),...s]:[...w.slice(0,4),...s.slice(0,2)]).slice(0,6).map(x=>({kind:'speak',skill:'speak',word:x.t,text:x.t,e:x.e,tries:0}))}
   case 'mix':return shuffle([...choices(N.mix[0]),...spells(N.mix[1]),...sents(N.mix[2])]);
-  case 'boss':return shuffle([...choices(N.boss[0]),...spells(N.boss[1]),...sents(N.boss[2])])}}
+  case 'read':return reads(N.read||6);
+  case 'boss':return shuffle([...choices(N.boss[0]),...spells(N.boss[1]),...sents(N.boss[2]),...reads(N.bossRead||0)])}}
 
 /* ================= LEVEL ENGINE ================= */
 let R=null;const cur=()=>R.qs[R.i];
@@ -759,7 +865,7 @@ function tools(){const p=me(),q=cur();$('#n-hint').textContent=p.inv.hint||0;
  $('#t-hint').disabled=!(p.inv.hint>0)||R.answered||q.kind==='speak'||q.hinted;
  const dbl=$('#t-dbl');dbl.hidden=!(R.double||(p.inv.double||0)>0);dbl.disabled=!!R.double;dbl.innerHTML=R.double?'⚡ כפול פעיל':'⚡ כפול ×<b>'+(p.inv.double||0)+'</b>';
  $('#t-shield').hidden=!R.shield;$('#streak').textContent=R.streak>=3?'🔥 רצף '+R.streak:'';
- if(R.L.type==='boss'){const nd=Math.ceil(R.n0*.6),hits=R.first;$('#hp').style.width=Math.max(0,100-hits/nd*100)+'%';$('#hp-t').textContent=hits>=nd?'השומר מתנדנד! עוד קצת…':'צריך עוד '+(nd-hits)+' פגיעות כדי לנצח'}}
+ if(R.L.type==='boss'){const nd=Math.ceil(R.n0*bossNeed(R.L.tier)),hits=R.first;$('#hp').style.width=Math.max(0,100-hits/nd*100)+'%';$('#hp-t').textContent=hits>=nd?'השומר מתנדנד! עוד קצת…':'צריך עוד '+(nd-hits)+' פגיעות כדי לנצח'}}
 const spk=(t,big)=>`<button class="spk${big?' huge':''}" data-say="${esc(t)}" aria-label="השמעה">🔊</button>${big?'':`<button class="spk" data-say="${esc(t)}" data-slow="1" aria-label="השמעה איטית">🐢</button>`}`;
 function renderQ(){const q=cur(),el=$('#q');R.answered=false;$('#fb').hidden=true;
  $('#lv-prog').style.width=(R.i/R.qs.length*100)+'%';
@@ -775,6 +881,7 @@ function renderQ(){const q=cur(),el=$('#q');R.answered=false;$('#fb').hidden=tru
   drawSpell();setTimeout(()=>say(q.word),300)}
  if(q.kind==='sent')el.innerHTML=`<div class="prompt"><div class="big-e">${q.e}</div></div><p class="ask">בחרו את המילה החסרה</p><div class="sent" dir="ltr" id="sent">${esc(q.s).replace('___','<span class="blank">?</span>')}</div><div class="opts">${q.opts.map(o=>`<button class="opt" dir="ltr" data-v="${o}">${o}</button>`).join('')}</div>`;
  if(q.kind==='order'){R.used=[];el.innerHTML=`<div class="prompt"><div class="big-e">${q.e}</div></div><p class="ask">סדרו את המילים למשפט באנגלית</p><div class="heb">${esc(q.he)}</div><div class="line" id="line"></div><div class="wtiles" id="wtiles"></div><button class="btn w sm" id="or-del">⌫ מחיקה</button>`;drawOrder()}
+ if(q.kind==='read'){el.innerHTML=`<div class="story" dir="ltr">${esc(q.t)}</div><div class="row">${spk(q.t)}</div><div class="heb" id="rd-he" hidden>${esc(q.he)}</div><p class="ask" dir="ltr">${esc(q.q)}</p><div class="opts one">${q.opts.map(o=>`<button class="opt" dir="ltr" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
  if(q.kind==='speak')renderSpeak(q,el);
  tools()}
 function drawOrder(){const q=cur();$('#line').innerHTML=R.used.length?R.used.map((t,k)=>`<button class="chip" data-k="${k}">${esc(q.tiles[t])}</button>`).join(''):'<span class="ph">…</span>';
@@ -791,6 +898,7 @@ $('#q').addEventListener('click',e=>{const t=e.target;
  if(!R||R.answered)return;const q=cur();
  const o=t.closest('.opt');if(o&&!o.disabled){const ok=o.dataset.v===q.answer;o.classList.add(ok?'ok':'bad');
   if(!ok)document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.v===q.answer)b.classList.add('ok')});
+  if(q.kind==='read'){const h=$('#rd-he');if(h)h.hidden=false}
   if(q.kind==='sent')$('#sent').innerHTML=esc(q.s).replace('___',`<span class="blank">${q.answer}</span>`);
   answer(ok);return}
  const wt=t.closest('.wt');if(wt&&!wt.disabled){SFX.tap();R.used.push(+wt.dataset.w);drawOrder();orderFull();return}
@@ -821,11 +929,11 @@ function answer(ok,opt){if(R.answered)return;R.answered=true;const q=cur(),p=me(
  const w=q.kind==='speak'?q.text:q.word,he=q.kind==='sent'?q.he:HE(w);
  $('#fb-t').textContent=ok?PRAISE[rnd(PRAISE.length)]:(shieldUsed?'המגן שמר עליכם!':'כמעט!');
  let sub=ok?'':'התשובה הנכונה: ';
- if(q.kind==='sent')sub+=q.s.replace('___',q.answer)+' · '+he;else if(q.kind==='order')sub+=q.full+' · '+q.he;else sub+=w+(he?' · '+he:'');
+ if(q.kind==='read')sub+=q.answer;else if(q.kind==='sent')sub+=q.s.replace('___',q.answer)+' · '+he;else if(q.kind==='order')sub+=q.full+' · '+q.he;else sub+=w+(he?' · '+he:'');
  if(shieldUsed)sub+=' (הטעות לא נספרת)';else if(!ok&&!q.retry&&q.kind!=='speak')sub+=' · נחזור עליה בסוף';
  $('#fb-s').textContent=sub;
  if(coins)plus('+'+coins,$('#lv-coins'));
- setTimeout(()=>say(q.kind==='sent'?q.s.replace('___',q.answer):q.kind==='order'?q.full:w),ok?450:650);
+ if(q.kind!=='read')setTimeout(()=>say(q.kind==='sent'?q.s.replace('___',q.answer):q.kind==='order'?q.full:w),ok?450:650);
  tools()}
 $('#fb-go').onclick=()=>{stopMic();R.i++;if(R.i>=R.qs.length)finish();else renderQ()};
 $('#lv-x').onclick=()=>R&&R.preview?endPreview():ask('לצאת מהשלב? המטבעות שכבר הרווחתם יישמרו, אבל בלי כוכבים.',[{t:'להישאר',c:'g'},{t:'לצאת',c:'w',f:()=>{stopMic();me().coins+=R.coins;save();R=null;showMap()}}]);
@@ -867,11 +975,11 @@ function finish(){if(R.preview){const i=R.idx,txt='סוף התצוגה: '+R.firs
 const L=R.L,p=me(),n=R.n||1,acc=R.first/n;lastIdx=R.idx;let stars;
  const openBefore=REG.map((g,r)=>regionOpen(r,p));
  if(L.type==='speak')stars=acc>=.99?3:acc>=.66?2:acc>0?1:0;
- else stars=acc<(L.type==='boss'?.6:.5)?0:R.mistakes===0?3:R.mistakes<=2?2:1;
+ else stars=acc<(L.type==='boss'?bossNeed(L.tier):.5)?0:R.mistakes===0?3:R.mistakes<=2?2:1;
  const best=p.stars[L.id]||0;let bonus=stars*3+Math.max(0,stars-best)*5,msg='';
  if(L.type==='boss'&&stars>0&&!p.passed[L.id]){bonus+=25;msg='ניצחתם את שומר האזור!'}
  else if(stars>best&&best>0)msg='שיא חדש!';
- if(!stars)msg=L.type==='boss'?'שומר האזור עדיין עומד. צריך לפחות 60% תשובות נכונות בניסיון ראשון.':'כמעט! עוד ניסיון אחד וזה שלכם.';
+ if(!stars)msg=L.type==='boss'?'שומר האזור עדיין עומד. צריך לפחות '+Math.round(bossNeed(L.tier)*100)+'% תשובות נכונות בניסיון ראשון.':'כמעט! עוד ניסיון אחד וזה שלכם.';
  let pt=stars*10+(own('champ')?stars*10:0);if(R.double){pt*=2;bonus*=2}p.coins+=R.coins+bonus;p.stars[L.id]=Math.max(best,stars);if(stars>0)p.passed[L.id]=true;
  const run={p:P,t:Date.now(),l:L.id,dur:Math.round((Date.now()-R.t0)/1000),stars,acc:+acc.toFixed(2),pt};S.runs.push(run);addDay(p,run.t,pt);
  if(CLOUD){const o=outOf(P),{p:_,...x}=run;o.runs.push(x);if(pt){const d=dayKey(run.t);o.pts[d]=(o.pts[d]||0)+pt}}save();
@@ -891,17 +999,18 @@ $('#res-next').onclick=()=>{const i=+$('#res-next').dataset.i;if(i<0)return;me()
 let shopCat='char';
 $('#shop-tabs').innerHTML=CATS.map(([k,t])=>`<button class="tab" data-cat="${k}">${t}</button>`).join('');
 $('#shop-tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;shopCat=b.dataset.cat;SFX.tap();drawShop()});
-function drawShop(){const p=me();$('#shop-coins').textContent=p.coins;
+const fmtC=n=>Number(n).toLocaleString('en-US');
+function drawShop(){const p=me();$('#shop-coins').textContent=fmtC(p.coins);
  document.querySelectorAll('#shop-tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.cat===shopCat));
  $('#shop-prev').innerHTML=avSvg(p.char,p.hat)+`<div><h3 style="margin:0">${esc(p.name)}</h3><p class="muted">${p.pet?'חיית מחמד: '+SHOPm[p.pet].e:''} 🪄 ${p.inv.hint||0} · 🛡️ ${p.inv.shield||0} · ⚡ ${p.inv.double||0}</p></div>`;
  $('#shop-grid').innerHTML=SHOP.filter(s=>s.cat===shopCat).map(s=>{const own=p.owned.includes(s.id);
   const pic=s.cat==='char'?avSvg(s.id,p.hat):s.cat==='hat'?avSvg(p.char,s.id):`<div class="ie">${s.e}</div>`;
   const on=(s.cat==='char'&&p.char===s.id)||(s.cat==='hat'&&p.hat===s.id)||(s.cat==='pet'&&p.pet===s.id);
-  let btn;if(s.cat==='up')btn=own?'<button class="btn w sm" disabled>שלכם ✓</button>':`<button class="btn sm" data-buy="${s.id}" ${p.coins<s.price?'disabled':''}>${p.coins<s.price?'חסרים '+(s.price-p.coins):'קנייה · '+s.price}</button>`;
+  let btn;if(s.cat==='up')btn=own?'<button class="btn w sm" disabled>שלכם ✓</button>':`<button class="btn sm" data-buy="${s.id}" ${p.coins<s.price?'disabled':''}>${p.coins<s.price?'חסרים '+fmtC(s.price-p.coins):'קנייה · '+fmtC(s.price)}</button>`;
   else if(s.cat==='tool')btn=`<button class="btn sm" data-buy="${s.id}" ${p.coins<s.price?'disabled':''}>קנייה · ${s.price}</button>`;
   else if(own)btn=on?(s.cat==='char'?`<button class="btn w sm" disabled>בשימוש</button>`:`<button class="btn w sm" data-off="${s.id}">להוריד</button>`):`<button class="btn g sm" data-use="${s.id}">לבחור</button>`;
-  else btn=`<button class="btn sm" data-buy="${s.id}" ${p.coins<s.price?'disabled':''}>${p.coins<s.price?'חסרים '+(s.price-p.coins):'קנייה · '+s.price}</button>`;
-  return `<div class="item">${pic}<b>${s.name}</b><small>${s.d||(s.cat==='tool'?'':own?'שלכם':'')}${s.cat==='tool'?' · יש לכם '+(p.inv[s.id]||0):''}</small>${btn}</div>`}).join('')}
+  else btn=`<button class="btn sm" data-buy="${s.id}" ${p.coins<s.price?'disabled':''}>${p.coins<s.price?'חסרים '+fmtC(s.price-p.coins):'קנייה · '+fmtC(s.price)}</button>`;
+  return `<div class="item${s.prem?' prem':''}">${pic}<b>${s.prem?'⭐ ':''}${s.name}</b><small>${s.d||(s.cat==='tool'?'':own?'שלכם':'')}${s.cat==='tool'?' · יש לכם '+(p.inv[s.id]||0):''}</small>${btn}</div>`}).join('')}
 $('#shop-grid').addEventListener('click',e=>{const p=me(),b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.buy){const s=SHOPm[b.dataset.buy];if(p.coins<s.price)return;p.coins-=s.price;if(s.cat==='tool')p.inv[s.id]=(p.inv[s.id]||0)+1;else{p.owned.push(s.id);equip(s)}SFX.ching();toast('קניתם '+s.name+'!')}
  else if(b.dataset.use){equip(SHOPm[b.dataset.use]);SFX.tap()}
@@ -927,10 +1036,22 @@ $('#b-parent').onclick=()=>{SFX.tap();
  if(CLOUD)pinAsk({title:'אזור הורים',sub:'הקלידו את קוד ההורים',back:showLogin,done:async c=>{try{const j=await api('adminLogin',{code:c});ADM=j.token;await showParent();return true}catch(er){return errMsg(er)}}});
  else if(!S.parentPin)pinAsk({title:'קוד הורים חדש',sub:'בחרו 4 ספרות שרק אתם יודעים',back:showLogin,done:c1=>{pinAsk({title:'הקלידו שוב את קוד ההורים',back:showLogin,done:c2=>{if(c1!==c2)return 'הקודים לא תואמים';S.parentPin=hsh('parent:'+c1);save();showParent();return true}});return true}});
  else pinAsk({title:'אזור הורים',sub:'הקלידו את קוד ההורים',back:showLogin,done:c=>{if(hsh('parent:'+c)!==S.parentPin)return 'הקוד לא נכון';showParent();return true}})};
-async function showParent(){show('par');const body=$('#par-body');
+const topOf=p=>{let t=0;for(const k in p.passed||{})if(p.passed[k]){const n=+String(k).slice(1);if(n>t)t=n}return t};
+async function drawOverview(){const box=$('#par-over');let rows=null,note='';
+ if(CLOUD){try{const j=await api('adminOverview',{token:ADM});rows=j.players}catch(e){note=e.code==='bad_op'?'כדי לראות את הגרף צריך לעדכן את קוד השרת ב-Lambda (הקובץ index.mjs האחרון).':errMsg(e)}}
+ else rows=Object.values(S.players).filter(p=>p.id!=='__preview').map(p=>({id:p.id,name:p.name,top:topOf(p)}));
+ if(!rows){box.innerHTML=`<div class="sec"><h3>השלב הכי מתקדם</h3><p class="ov-note">${esc(note)}</p></div>`;return}
+ const tot=LVS.length,best=Math.max(0,...rows.map(r=>r.top)),left=tot-best,ticks=FIRST.slice(1).map(f=>`<b style="inset-inline-start:${(f/tot*100).toFixed(2)}%"></b>`).join('');
+ rows.sort((a,b)=>b.top-a.top||a.name.localeCompare(b.name,'he'));
+ const regOf=n=>n?REG[LVS[n-1].r].name:'עוד לא התחיל';
+ box.innerHTML=`<div class="sec"><h3>השלב הכי מתקדם</h3>${rows.length?rows.map(r=>`<div class="ov-row${tot-r.top<=30&&r.top?' warn':''}"><span class="nm">${esc(r.name)}</span><span class="ov-t" title="${esc(regOf(r.top))}"><i style="width:${(r.top/tot*100).toFixed(1)}%"></i>${ticks}</span><span class="v">${r.top}/${tot}</span></div>`).join(''):'<p class="muted">עוד אין שחקנים</p>'}
+ <p class="ov-note">המספר הוא השלב האחרון שעברו (לפחות כוכב אחד). הקווים הלבנים מסמנים מעבר בין אזורים.</p>
+ ${rows.length?`<p class="ov-note${left<=30?' warn':''}">יש ${tot} שלבים. המתקדם ביותר בשלב ${best} (${esc(regOf(best))}), ${left?'נשארו לו '+left+' שלבים':'סיים את כל השלבים'}${left<=30?'. כדאי להוסיף שלבים חדשים.':'.'}</p>`:''}</div>`}
+async function showParent(){show('par');const body=$('#par-body');$('#par-over').innerHTML='';
  if(CLOUD){body.innerHTML='<div class="sec"><p class="muted">טוענים…</p></div>';
   try{const j=await api('list');parList={};for(const p of j.players)parList[p.id]=p}catch(e){body.innerHTML='<div class="sec"><p>'+errMsg(e)+'</p></div>';return}}
  else parList=S.players;
+ await drawOverview();
  const ps=Object.values(parList);if(!parKid||!parList[parKid])parKid=ps[0]?ps[0].id:null;
  $('#par-kids').innerHTML=ps.map(p=>`<button class="tab${p.id===parKid?' on':''}" data-kid="${esc(p.id)}">${esc(p.name)}</button>`).join('');
  if(!parKid){body.innerHTML='<div class="sec"><p>עוד אין שחקנים. אחרי שילד יירשם ויתחיל לשחק, הנתונים יופיעו כאן.</p></div>';return}
@@ -945,7 +1066,7 @@ $('#par-kids').addEventListener('click',e=>{const b=e.target.closest('.tab');if(
 const pct=(c,n)=>n?Math.round(c/n*100):0;const colr=v=>v>=80?'#2fb866':v>=60?'#ffb81c':'#ff5a5a';
 const bar=(label,v,txt,col)=>`<div class="br"><span>${label}</span><span class="t"><i style="width:${v}%;background:${col||colr(v)}"></i></span><span class="v">${txt}</span></div>`;
 function parBody({p,ev,runs}){
- const sk={},wd={};for(const e of ev){const a=sk[e.k]=sk[e.k]||{n:0,c:0};a.n++;a.c+=e.c;const w=wd[e.w]=wd[e.w]||{n:0,c:0};w.n++;w.c+=e.c}
+ const sk={},wd={};for(const e of ev){const a=sk[e.k]=sk[e.k]||{n:0,c:0};a.n++;a.c+=e.c;if(e.k==='read')continue;const w=wd[e.w]=wd[e.w]||{n:0,c:0};w.n++;w.c+=e.c}
  const tot=ev.reduce((s,e)=>s+e.c,0),master=Object.values(wd).filter(w=>w.n>=3&&w.c/w.n>=.8).length;
  const tm=p.tm||{},secFrom=t=>{const d0=t?dayKey(t):'';let s=0;for(const d in tm)if(d>=d0)s+=tm[d];return s},fmt=sec=>{const m=Math.round(sec/60);return m<60?m+' דק׳':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' ש׳'};
  const passed=LVS.filter(l=>p.passed[l.id]).length;
@@ -957,6 +1078,7 @@ function parBody({p,ev,runs}){
  h+=`<div class="sec"><h3>דקות משחק ב-7 הימים האחרונים</h3><div class="days">${days.map(d=>`<div><b>${d.m||''}</b><i style="height:${d.m/mm*80}%;background:#2fb866"></i>${d.l}</div>`).join('')}</div></div>`;
  const mx=Math.max(1,...days.map(d=>d.n));
  h+=`<div class="sec"><h3>תשובות ב-7 הימים האחרונים</h3><div class="days">${days.map(d=>`<div><b>${d.n||''}</b><i style="height:${d.n/mx*80}%"></i>${d.l}</div>`).join('')}</div></div>`;
+ delete wd[undefined];for(const k of Object.keys(wd))if(k.startsWith('story '))delete wd[k];
  const wl=Object.entries(wd).map(([w,o])=>({w,...o,v:pct(o.c,o.n)})).sort((a,b)=>a.v-b.v||b.n-a.n);
  h+=`<div class="sec"><h3>מילים, מהקשות לקלות</h3>${wl.length?`<div class="tblw"><table><thead><tr><th>מילה</th><th>תרגום</th><th>ניסיונות</th><th>הצלחה</th></tr></thead><tbody>${wl.map(r=>`<tr><td dir="ltr" style="text-align:right"><b>${esc(r.w)}</b></td><td>${esc(HE(r.w))}</td><td class="n">${r.n}</td><td class="n" style="color:${colr(r.v)};font-weight:700">${r.v}%</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">עוד אין נתונים</p>'}</div>`;
  h+=`<div class="sec"><h3>כלים</h3><div class="row" style="justify-content:flex-start"><button class="btn b sm" id="pa-csv">העתקת הנתונים כ-CSV</button><button class="btn w sm" id="pa-pin">קוד חדש לשחקן</button><button class="btn p sm" id="pa-del">מחיקת שחקן</button></div><div id="pa-out"></div></div>`;
@@ -981,22 +1103,25 @@ $('#b-cnt').onclick=()=>{SFX.tap();showContent(cntR)};
 $('#cnt-back').onclick=()=>{SFX.tap();show('par')};
 $('#cnt-tabs').innerHTML=REG.map((g,r)=>`<button class="tab" data-r="${r}">${r+1} · ${g.name}</button>`).join('');
 $('#cnt-tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;SFX.tap();showContent(+b.dataset.r)});
-function levelDesc(L){const n=NQ(L.hard),r=L.r,rv=r>0?' · כרבע מהשאלות על מילים מאזורים קודמים':'',pool=REG[r].types.length>5?(L.half?' · מכל מילות האזור':' · ממילות החלק הראשון'):'';
+function levelDesc(L){const T=L.tier,n=NQ(T),r=L.r,rv=r>0?' · כרבע מהשאלות על מילים מאזורים קודמים':'',pool=REG[r].types.length>5?(L.half?' · מכל מילות האזור':' · ממילות החלק הראשון'):'';
+ const dec=(T>=4?'4–5':T>=1?'3–4':'2–3'),ord=T>=3?': שליש השלמת מילה, שני שלישים סידור מילים למשפט':T?': חצי השלמת מילה, חצי סידור מילים למשפט':' להשלמת המילה החסרה';
  switch(L.type){
-  case 'pic':return `${n.pic} שאלות בחירה מתוך 4: תמונה, הקשבה, אנגלית←עברית, עברית←אנגלית${L.hard?' (יותר הקשבה ותרגום מעברית)':''}${pool}${rv}`;
-  case 'spell':return `${n.spell} מילים לאיות משמיעה, עד ${SPLEN[r]} אותיות, עם ${L.hard?'3–4':'2–3'} אותיות מסיחות${pool}${rv}`;
-  case 'sent':return `${n.sent} משפטים${L.hard?': חצי השלמת מילה, חצי סידור מילים למשפט':' להשלמת המילה החסרה'}${REG[r].types.length>5?(L.half?' · מכל משפטי האזור':' · ממשפטי החלק הראשון'):''}${r>0?' · כרבע ממשפטי האזור הקודם':''}`;
+  case 'pic':return `${n.pic} שאלות בחירה מתוך 4: תמונה, הקשבה, אנגלית←עברית, עברית←אנגלית${T>=3?' (בעיקר הקשבה ותרגום מעברית)':T?' (יותר הקשבה ותרגום מעברית)':''}${pool}${rv}`;
+  case 'spell':return `${n.spell} מילים לאיות משמיעה, עד ${SPLEN[r]} אותיות, עם ${dec} אותיות מסיחות${pool}${rv}`;
+  case 'sent':return `${n.sent} משפטים${ord}${REG[r].types.length>5?(L.half?' · מכל משפטי האזור':' · ממשפטי החלק הראשון'):''}${r>0?' · כרבע ממשפטי האזור הקודם':''}`;
   case 'speak':return `6 פריטים לקריאה בקול (${L.half?'בעיקר משפטים':'4 מילים ו-2 משפטים'}) · בונוס, לא חוסם התקדמות`;
-  case 'mix':return `${n.mix[0]+n.mix[1]+n.mix[2]} שאלות: ${n.mix[0]} בחירה, ${n.mix[1]} איות, ${n.mix[2]} משפטים${L.hard?' (כולל סידור מילים)':''}`;
-  case 'boss':return `${n.boss[0]+n.boss[1]+n.boss[2]} שאלות: ${n.boss[0]} בחירה, ${n.boss[1]} איות, ${n.boss[2]} משפטים · צריך 60% נכון בניסיון ראשון`}}
+  case 'read':return `${n.read} קטעי קריאה קצרים באנגלית, ואחרי כל אחד שאלת הבנה באנגלית · ${L.half?'מכל קטעי האזור':'מששת הקטעים הראשונים'} · התרגום מופיע אחרי שעונים`;
+  case 'mix':return `${n.mix[0]+n.mix[1]+n.mix[2]} שאלות: ${n.mix[0]} בחירה, ${n.mix[1]} איות, ${n.mix[2]} משפטים${T?' (כולל סידור מילים)':''}`;
+  case 'boss':{const k=n.boss[0]+n.boss[1]+n.boss[2]+(n.bossRead||0);return `${k} שאלות: ${n.boss[0]} בחירה, ${n.boss[1]} איות, ${n.boss[2]} משפטים${n.bossRead?', '+n.bossRead+' קריאה':''} · צריך ${Math.round(bossNeed(T)*100)}% נכון בניסיון ראשון`}}}
 function showContent(r){cntR=r;document.querySelectorAll('#cnt-tabs .tab').forEach(b=>b.classList.toggle('on',+b.dataset.r===r));
  const g=REG[r],lv=LVS.filter(l=>l.r===r),big=g.types.length>5,all=BANK.filter(b=>b[3]===r),gram=all.filter(b=>GRAM.has(b[0])),words=all.filter(b=>!GRAM.has(b[0]));
  const h0=big?words.slice(0,g.h0):words,h1=big?words.slice(g.h0):[],mid=lv[Math.floor(lv.length/2)];
  const chip=b=>`<span class="wchip">${b[2]?b[2]+' ':''}<span>${esc(b[0])}</span> · ${esc(b[1])}</span>`;
- let h=`<div class="sec"><h3>אזור ${r+1}: ${g.name}</h3><p class="muted">${lv.length} שלבים (${lv[0].n}–${lv[lv.length-1].n}) · ${g.hard?'רמה מתקדמת':'רמה בסיסית'} · ${r<REG.length-1?'לפתיחת האזור הבא צריך '+need(r)+' כוכבים ולעבור את שלב '+lastMain(r).n:'האזור האחרון'} · כל שלב נפתח עם כוכב אחד בשלב שלפניו. שאלה שנענתה לא נכון חוזרת בסוף השלב.</p></div>`;
+ let h=`<div class="sec"><h3>אזור ${r+1}: ${g.name}</h3><p class="muted">${lv.length} שלבים (${lv[0].n}–${lv[lv.length-1].n}) · ${['רמה בסיסית','רמה מתקדמת','רמה 3','רמה 4','רמה 5','רמה 6','רמה 7'][g.tier]} · ${r<REG.length-1?'לפתיחת האזור הבא צריך '+need(r)+' כוכבים ולעבור את שלב '+lastMain(r).n:'האזור האחרון'} · כל שלב נפתח עם כוכב אחד בשלב שלפניו. שאלה שנענתה לא נכון חוזרת בסוף השלב.</p></div>`;
  h+=`<div class="sec"><h3>השלבים</h3>${lv.map(L=>`<div class="lvrow"><span class="lvnum">${L.n}</span><div><b>${TYPE[L.type].ic} ${TYPE[L.type].t}</b><small>${levelDesc(L)}</small></div><button class="btn w sm" data-pv="${LVS.indexOf(L)}">לנסות</button></div>`).join('')}</div>`;
  h+=`<div class="sec"><h3>מילים</h3>${big?`<p class="cnt-h">שלבים ${lv[0].n}–${mid.n-1}</p>`:''}<div class="wgrid">${h0.map(chip).join('')}</div>${h1.length?`<p class="cnt-h">נוספות משלב ${mid.n}</p><div class="wgrid">${h1.map(chip).join('')}</div>`:''}${gram.length?`<p class="cnt-h">מילות דקדוק (רק במשפטים)</p><div class="wgrid">${gram.map(chip).join('')}</div>`:''}</div>`;
  h+=`<div class="sec"><h3>משפטים</h3>${SENT[r].map((x,i)=>`<div class="sl">${big&&i===g.s0?`<p class="cnt-h">נוספים משלב ${mid.n}</p>`:''}<div class="en">${x.e} ${esc(x.s).replace('___',`<u>${esc(x.a)}</u>`)}</div><small>${esc(x.he)} · אפשרויות: <span dir="ltr">${x.o.map(esc).join(' / ')}</span></small></div>`).join('')}</div>`;
+ if(READ[r])h+=`<div class="sec"><h3>קטעי קריאה</h3>${READ[r].map((x,i)=>`<div class="sl">${i===(g.p0||6)?`<p class="cnt-h">נוספים משלב ${mid.n}</p>`:''}<div class="en">${esc(x.t)}</div><div class="en">❓ ${esc(x.q)} → <u>${esc(x.a)}</u></div><small>${esc(x.he)} · אפשרויות: <span dir="ltr">${x.o.map(esc).join(' / ')}</span></small></div>`).join('')}</div>`;
  h+=`<div class="sec"><h3>דיבור</h3>${SPEAKS[r].map(x=>`<div class="sl"><div class="en">${x.e} ${esc(x.t)}</div>${x.he||HE(x.t)?`<small>${esc(x.he||HE(x.t))}</small>`:''}</div>`).join('')}</div>`;
  $('#cnt-body').innerHTML=h;show('cnt')}
 $('#cnt-body').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;SFX.tap();startLevel(+b.dataset.pv,true)});
