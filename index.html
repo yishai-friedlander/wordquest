@@ -98,6 +98,7 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
 .dots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);background:#fff}.dots i.f{background:var(--purple)}
 .keys{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center;margin-top:6px}
 .key{height:64px;font-size:30px;font-weight:700;border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 5px 0 var(--ink)}
+.pin-help{margin:16px 0 0;font-size:15px;color:var(--muted)}.pin-help a{color:var(--purple);font-weight:700;font-size:17px;unicode-bidi:isolate}
 .key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.key.e{visibility:hidden}
 </style>
 <section class="scr" id="s-pin">
@@ -109,6 +110,7 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
     <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
     <p class="err" id="pin-e"></p>
     <div class="keys" id="keys" dir="ltr"></div>
+    <p class="pin-help" id="pin-help" hidden>שכחתם את הקוד? כתבו לישי:<br><a href="mailto:yishai@statistx.co.il" dir="ltr">yishai@statistx.co.il</a></p>
   </div>
 </section>
 
@@ -260,13 +262,17 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
 .board{list-style:none;padding:8px 12px}
 .board li{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:2px dashed #e3d7bf;font-weight:700;font-size:19px}
 .board li:last-child{border:0}.board .rk{width:34px;text-align:center;font-size:22px}.board svg{width:38px;height:48px;flex:none}
+.timer{margin:10px 14px 0;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 0 var(--ink)}.timer b{display:inline-block;background:var(--ink);color:var(--gold);border-radius:10px;padding:2px 10px;margin-inline-start:6px;direction:ltr;font-variant-numeric:tabular-nums;text-shadow:none}
+.champ h3{margin:4px 0 6px}.champ .last{font-size:14px;color:var(--muted);margin:0 0 6px}.board .wins{color:#b77b00;white-space:nowrap;font-size:20px}
 .board .nm{flex:1}.board .sc{color:#b77b00;white-space:nowrap}.board li.mine{background:#fff0b8;border-radius:12px}
 .note{color:#fff;text-align:center;padding:0 20px;text-shadow:0 1px 0 var(--ink)}
 </style>
 <section class="scr" id="s-board">
   <div class="bar"><button class="btn w sm" data-go="map">למפה</button><h2>טבלת אלופים</h2></div>
   <div class="tabs" id="b-tabs"></div>
+  <p class="timer" id="b-timer"></p>
   <ol class="card board" id="b-list"></ol>
+  <div id="b-champ" hidden></div>
   <p class="note" id="b-note">כרגע הטבלה כוללת את השחקנים שנכנסו מהמכשיר הזה.</p>
 </section>
 
@@ -669,7 +675,7 @@ async function showLogin(){show('login');$('#psearch').value='';
   catch(e){$('#plist').innerHTML='<p class="muted">אין חיבור לשרת.</p><button class="btn w sm" id="retry">לנסות שוב</button>';return}}
  renderPlist()}
 $('#plist').addEventListener('click',e=>{if(e.target.id==='retry'){showLogin();return}const b=e.target.closest('.pbtn');if(!b)return;SFX.tap();const p=S.players[b.dataset.pid];
- pinAsk({title:'שלום '+p.name+'!',sub:'הקלידו את הקוד הסודי',av:avSvg(p.char,p.hat),back:showLogin,done:async c=>{
+ pinAsk({title:'שלום '+p.name+'!',sub:'הקלידו את הקוד הסודי',av:avSvg(p.char,p.hat),help:true,back:showLogin,done:async c=>{
   if(!CLOUD){if(hsh(p.id+':'+c)!==p.pin)return 'הקוד לא נכון, נסו שוב';enter(p.id);return true}
   try{const j=await api('login',{name:p.name,pin:c});TOKEN=j.token;S.players[j.player.id]=normalize(j.player);enter(j.player.id);return true}catch(er){return errMsg(er)}}})});
 let newChar='noa';
@@ -695,7 +701,7 @@ $('#b-next').onclick=()=>{const n=$('#nname').value.trim().replace(/\s+/g,' ');
 /* ================= PIN PAD ================= */
 let pinCfg=null,pinBuf='';
 $('#keys').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>`<button class="key${k===''?' e':''}" data-k="${k}" ${k===''?'tabindex="-1" aria-hidden="true"':''} ${k==='⌫'?'aria-label="מחיקה"':''}>${k}</button>`).join('');
-function pinAsk(cfg){pinCfg=cfg;pinBuf='';$('#pin-t').textContent=cfg.title;$('#pin-s').textContent=cfg.sub||'';$('#pin-e').textContent='';$('#pin-av').innerHTML=cfg.av||'';drawDots();show('pin')}
+function pinAsk(cfg){pinCfg=cfg;pinBuf='';$('#pin-t').textContent=cfg.title;$('#pin-s').textContent=cfg.sub||'';$('#pin-e').textContent='';$('#pin-av').innerHTML=cfg.av||'';$('#pin-help').hidden=!cfg.help;drawDots();show('pin')}
 function drawDots(){[...$('#dots').children].forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
 function pinKey(k){if(!pinCfg)return;if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);drawDots();return}if(k===''||pinBuf.length>=4)return;
  SFX.tap();pinBuf+=k;drawDots();$('#pin-e').textContent='';
@@ -1019,16 +1025,34 @@ $('#shop-grid').addEventListener('click',e=>{const p=me(),b=e.target.closest('bu
 function equip(s){const p=me();if(s.cat==='char')p.char=s.id;if(s.cat==='hat')p.hat=s.id;if(s.cat==='pet')p.pet=s.id}
 
 /* ================= LEADERBOARD ================= */
-const PER=[['day','היום'],['week','השבוע'],['month','החודש'],['all','כל הזמנים']];let per='week';
+const PER=[['day','היום'],['week','השבוע'],['month','החודש'],['all','כל הזמנים'],['champ','🏆 אלופים']];let per='week',bTick=null;
 function pStart(k){if(k==='all')return 0;const d=new Date();d.setHours(0,0,0,0);if(k==='week')d.setDate(d.getDate()-d.getDay());if(k==='month')d.setDate(1);return d.getTime()}
 $('#b-tabs').innerHTML=PER.map(([k,t])=>`<button class="tab" data-per="${k}">${t}</button>`).join('');
 $('#b-tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;per=b.dataset.per;SFX.tap();drawBoard()});
-function drawBoard(){document.querySelectorAll('#b-tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.per===per));const from=pStart(per);
+function pEnd(k){const d=new Date(pStart(k));if(k==='day')d.setDate(d.getDate()+1);if(k==='week')d.setDate(d.getDate()+7);if(k==='month')d.setMonth(d.getMonth()+1);return d.getTime()}
+function fmtLeft(ms){const t=Math.max(0,Math.floor(ms/1000)),dd=Math.floor(t/86400),hh=Math.floor(t%86400/3600),mm=Math.floor(t%3600/60),ss=t%60;return {d:dd,c:`${pad(hh)}:${pad(mm)}:${pad(ss)}`}}
+function tickBoard(){if(!$('#s-board').classList.contains('on')){clearInterval(bTick);bTick=null;return}const el=$('#b-timer');
+ if(per==='day'||per==='week'||per==='month'){const left=pEnd(per)-Date.now();if(left<=1000){drawBoard();return}el.innerHTML=`⏳ ${{day:'הטבלה היומית',week:'הטבלה השבועית',month:'הטבלה החודשית'}[per]} נסגרת בעוד ${(f=>(f.d?(f.d===1?'יום אחד ו-':f.d+' ימים ו-'):'')+'<b>'+f.c+'</b>')(fmtLeft(left))}`}else el.textContent=''}
+function weekOf(d){const[y,m,x]=d.split('-').map(Number),t=new Date(y,m-1,x);t.setDate(t.getDate()-t.getDay());return dayKey(t.getTime())}
+function champions(){const ps=Object.values(S.players).filter(p=>p.id!=='__preview'),today=dayKey(),wk=dayKey(pStart('week')),dayT={},weekT={};
+ for(const p of ps)for(const d in p.pts||{}){const v=p.pts[d];if(!(v>0))continue;if(d<today)(dayT[d]=dayT[d]||{})[p.id]=v;const w=weekOf(d);if(w<wk){const o=weekT[w]=weekT[w]||{};o[p.id]=(o[p.id]||0)+v}}
+ const count=T=>{const c={};let lastK='',last=[];for(const k of Object.keys(T).sort()){const o=T[k],mx=Math.max(...Object.values(o));const win=Object.keys(o).filter(id=>o[id]===mx);win.forEach(id=>c[id]=(c[id]||0)+1);lastK=k;last=win}return {c,lastK,last}};
+ return {day:count(dayT),week:count(weekT),ps}}
+function champList(res,ps){const rows=ps.filter(p=>res.c[p.id]).sort((a,b)=>res.c[b.id]-res.c[a.id]||a.name.localeCompare(b.name,'he'));
+ return rows.length?`<ol class="board">${rows.map((p,i)=>`<li class="${p.id===P?'mine':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>${avSvg(p.char,p.hat)}<span class="nm">${esc(p.name)}</span><span class="wins">🏆 ×${res.c[p.id]}</span></li>`).join('')}</ol>`:'<p class="muted">עוד אין אלופים. האלוף הראשון ייקבע כשהתקופה הראשונה תיגמר.</p>'}
+function drawChamps(){const {day,week,ps}=champions(),nm=ids=>ids.map(id=>(ps.find(p=>p.id===id)||{}).name).filter(Boolean).join(', ');
+ $('#b-champ').innerHTML=`<div class="card pad champ"><h3>🏆 אלופי היום</h3>${day.lastK?`<p class="last">אלופי היום האחרון (${day.lastK.split('-').reverse().slice(0,2).join('.')}): ${esc(nm(day.last))}</p>`:''}${champList(day,ps)}</div>
+ <div class="card pad champ"><h3>🏆 אלופי השבוע</h3>${week.lastK?`<p class="last">אלופי השבוע שהסתיים: ${esc(nm(week.last))}</p>`:''}${champList(week,ps)}</div>
+ <p class="note">אלוף = מי שצבר הכי הרבה נקודות ביום או בשבוע שכבר נגמרו. בתיקו כל המובילים מקבלים ניצחון.</p>`}
+function drawBoard(){document.querySelectorAll('#b-tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.per===per));
+ const ch=per==='champ';$('#b-list').hidden=ch;$('#b-note').hidden=ch;$('#b-champ').hidden=!ch;
+ if(!bTick)bTick=setInterval(tickBoard,1000);tickBoard();
+ if(ch){drawChamps();return}const from=pStart(per);
  const rows=Object.values(S.players).map(p=>({p,s:totalPts(p,from)})).sort((a,b)=>b.s-a.s);
  $('#b-list').innerHTML=rows.map((r,i)=>`<li class="${r.p.id===P?'mine':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>${avSvg(r.p.char,r.p.hat)}<span class="nm">${esc(r.p.name)}</span><span class="sc">★ ${r.s}</span></li>`).join('')}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const t=g.dataset.go;SFX.tap();
  if(t==='login')showLogin();else if(t==='map')showMap();else if(t==='shop'){drawShop();show('shop')}else if(t==='board')openBoard()});
-async function openBoard(){drawBoard();show('board');if(!CLOUD)return;try{const j=await api('list'),m={},mine=me();for(const p of j.players)m[p.id]=p;if(mine)m[mine.id]=mine;S.players=m;drawBoard()}catch(e){}}
+async function openBoard(){show('board');drawBoard();if(!CLOUD)return;try{const j=await api('list'),m={},mine=me();for(const p of j.players)m[p.id]=p;if(mine)m[mine.id]=mine;S.players=m;drawBoard()}catch(e){}}
 
 /* ================= PARENT AREA ================= */
 let parKid=null,parList={},parData=null;
