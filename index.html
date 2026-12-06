@@ -127,7 +127,7 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
 .sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(500px,calc(100% - 20px));background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:12px;display:flex;gap:12px;align-items:center;z-index:4}
 .sheet[hidden]{display:none}.sh-ic{font-size:44px;line-height:1}.sh-tx{flex:1}.sh-tx h3{margin:0;font-size:20px}.sh-tx p{margin:2px 0;font-size:15px;color:var(--muted)}
 .sh-st{color:#e2a400;font-size:19px;letter-spacing:2px}
-.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--ink);position:sticky;bottom:0;z-index:3}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--ink);position:sticky;bottom:0;z-index:3}
 .nav button{color:#fff;background:#3d2c57;border:2px solid #5a4680;border-radius:14px;padding:4px 0;font-size:22px;display:flex;flex-direction:column;align-items:center;min-height:56px}
 .nav span{font-size:13px;font-weight:600}
 </style>
@@ -146,6 +146,7 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
   <nav class="nav">
     <button data-go="shop">🛒<span>חנות</span></button>
     <button data-go="board">🏆<span>טבלה</span></button>
+    <button data-go="duel">⚔️<span>דו-קרב</span></button>
     <button id="b-mute">🔊<span>צלילים</span></button>
     <button id="b-exit">🚪<span>יציאה</span></button>
   </nav>
@@ -174,7 +175,7 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
 .opt{font-size:24px;font-weight:700;min-height:70px;border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 6px 0 var(--ink);padding:6px}
 .opt.emo{font-size:56px;min-height:100px;line-height:1}
 .opt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
-.opt.ok{background:#7be08f}.opt.bad{background:#ff9a8a}.opt.dim{opacity:.3}
+.opt.sel{outline:4px solid var(--purple)}.opt.ok{background:#7be08f}.opt.bad{background:#ff9a8a}.opt.dim{opacity:.3}
 .spk{width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:#fff;box-shadow:0 4px 0 var(--ink);font-size:26px;flex:none}
 .spk.huge{width:120px;height:120px;font-size:56px;background:var(--gold)}
 .slots{display:flex;gap:6px;justify-content:center;direction:ltr;flex-wrap:wrap}
@@ -214,7 +215,7 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
     <span class="pill"><i class="c"></i><b id="lv-coins">0</b></span>
   </header>
   <div class="boss" id="boss" hidden><div class="bface" id="bface">🐲</div><div style="flex:1"><div class="hp"><i id="hp"></i></div><small id="hp-t"></small></div></div>
-  <div class="tools"><button class="tool" id="t-hint">🪄 רמז ×<b id="n-hint">0</b></button><button class="tool" id="t-dbl">⚡ כפול</button><span class="tool" id="t-shield">🛡️ מגן</span><span class="streak" id="streak"></span></div>
+  <div class="tools"><button class="tool" id="t-hint">🪄 רמז ×<b id="n-hint">0</b></button><button class="tool" id="t-dbl">⚡ כפול</button><button class="tool" id="t-tri" hidden>🔥 משולש</button><span class="tool" id="t-shield">🛡️ מגן</span><span class="streak" id="streak"></span></div>
   <main class="q" id="q"></main>
   <div class="fb" id="fb" hidden><div><b id="fb-t"></b><span id="fb-s"></span></div><button class="btn" id="fb-go">המשך</button></div>
 </section>
@@ -319,6 +320,34 @@ textarea{width:100%;height:120px;font:13px/1.3 monospace;direction:ltr}
   <div class="bar"><button class="btn w sm" id="cnt-back">לאזור ההורים</button><h2>תוכן השלבים</h2></div>
   <div class="tabs" id="cnt-tabs"></div>
   <div id="cnt-body"></div>
+</section>
+
+<!-- DUEL -->
+<style>
+#s-dm,#s-dl{background:linear-gradient(#ff9a6b,#7b5cff)}
+.dmbig{display:grid;gap:14px;padding:6px 14px}.dmbig .btn{min-height:80px;font-size:22px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:10px 12px 4px;color:#fff;font-weight:700;text-shadow:0 2px 0 var(--ink)}
+.vs .pl{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.vs .pl svg{width:54px;height:68px}
+.vs .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.vs .sc{background:var(--ink);color:var(--gold);border-radius:999px;padding:2px 12px;font-size:20px;direction:ltr;text-shadow:none;font-variant-numeric:tabular-nums}
+.vs .mid{font-size:28px}.vs .ok{background:#2fb866;color:#fff;border-radius:999px;padding:0 8px;font-size:13px;text-shadow:none}
+.dlbar{height:14px;margin:4px 16px;background:#fff4;border:3px solid var(--ink);border-radius:10px;overflow:hidden}.dlbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff5a7a)}
+.dlmsg{color:#fff;text-align:center;font-weight:700;font-size:21px;text-shadow:0 2px 0 var(--ink);margin:8px 16px}
+.dlcount{font-size:120px;line-height:1;color:#fff;text-align:center;font-weight:700;text-shadow:0 6px 0 var(--ink);margin-top:30px}
+.dlcode{font-size:60px;letter-spacing:12px;color:#fff;text-align:center;font-weight:700;direction:ltr;text-shadow:0 4px 0 var(--ink)}
+.dlres{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dlres span{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:3px 10px;font-weight:700;font-size:16px}
+.dlres span.c{background:#b9f5c4}.dlres span.w{background:#ffd0c8}
+.dlend{text-align:center}.dlend .big{font-size:64px;line-height:1.1}
+</style>
+<section class="scr" id="s-dm">
+  <div class="bar"><button class="btn w sm" data-go="map">למפה</button><h2>⚔️ דו-קרב</h2></div>
+  <div class="dmbig"><button class="btn g" id="dm-host">פתיחת דו-קרב</button><button class="btn b" id="dm-join">הצטרפות לדו-קרב</button></div>
+  <div class="card pad" id="dm-info"></div>
+</section>
+<section class="scr" id="s-dl">
+  <header class="vs" id="dl-vs"></header>
+  <div class="dlbar" id="dl-bar" hidden><i id="dl-bari"></i></div>
+  <main class="q" id="dl-q"></main>
 </section>
 
 <!-- MODAL + TOAST -->
@@ -530,7 +559,11 @@ const SHOP=[
  {id:'tophat',cat:'hat',name:'מגבעת',price:100},{id:'pirhat',cat:'hat',name:'כובע פיראטים',price:120},{id:'horn',cat:'hat',name:'קרן חד־קרן',price:180},
  {id:'puppy',cat:'pet',name:'כלבלב',price:50,e:'🐶'},{id:'kitty',cat:'pet',name:'חתלתול',price:50,e:'🐱'},{id:'dragon',cat:'pet',name:'דרקון קטן',price:90,e:'🐲'},{id:'owlpet',cat:'pet',name:'ינשוף',price:120,e:'🦉'},{id:'panda',cat:'pet',name:'פנדה',price:150,e:'🐼'},{id:'unicorn',cat:'pet',name:'חד־קרן',price:220,e:'🦄'},
  {id:'hint',cat:'tool',name:'רמז',price:10,e:'🪄',d:'מעלים תשובות שגויות או מגלה אות'},{id:'shield',cat:'tool',name:'מגן',price:15,e:'🛡️',d:'הטעות הראשונה בשלב לא נספרת'},{id:'double',cat:'tool',name:'שיקוי כפול',price:40,e:'⚡',d:'מפעילים בתוך שלב: נקודות ומטבעות כפולים עד סוף השלב'},
- {id:'magnet',cat:'up',name:'מגנט מטבעות',price:200,e:'🧲',d:'לתמיד: עוד מטבע על כל תשובה נכונה בניסיון ראשון'},{id:'clover',cat:'up',name:'תלתן מזל',price:350,e:'🍀',d:'לתמיד: 25% יותר נקודות על כל תשובה נכונה'},{id:'champ',cat:'up',name:'מדליית אלופים',price:500,e:'🏅',d:'לתמיד: 10 נקודות בונוס על כל כוכב בסוף שלב'}];
+ {id:'magnet',cat:'up',name:'מגנט מטבעות',price:200,e:'🧲',d:'לתמיד: עוד מטבע על כל תשובה נכונה בניסיון ראשון'},{id:'clover',cat:'up',name:'תלתן מזל',price:350,e:'🍀',d:'לתמיד: 25% יותר נקודות על כל תשובה נכונה'},{id:'champ',cat:'up',name:'מדליית אלופים',price:500,e:'🏅',d:'לתמיד: 10 נקודות בונוס על כל כוכב בסוף שלב'},
+ {id:'dcrown',cat:'hat',name:'כתר יהלומים',price:1500,lvl:1},{id:'eagle',cat:'pet',name:'נשר מלכותי',price:1200,e:'🦅',lvl:1},{id:'triple',cat:'tool',name:'שיקוי משולש',price:120,e:'🔥',d:'מפעילים בתוך שלב: נקודות ומטבעות פי 3 עד סוף השלב',lvl:1},
+ {id:'dhelm',cat:'hat',name:'קסדת דרקון',price:3000,lvl:2},{id:'bigdragon',cat:'pet',name:'דרקון ענק',price:4000,e:'🐉',lvl:2},{id:'gshield',cat:'tool',name:'מגן זהב',price:60,e:'🔰',d:'שלוש הטעויות הראשונות בשלב לא נספרות',lvl:2},
+ {id:'halo',cat:'hat',name:'הילת כוכבים',price:6000,lvl:3},{id:'comet',cat:'pet',name:'שביט קסום',price:8000,e:'☄️',lvl:3},{id:'hintpack',cat:'tool',name:'ערכת 10 רמזים',price:50,e:'🎁',d:'10 רמזים במחיר מוזל',lvl:3}];
+const PREM=['','אביר הזהב','לוחם הדרקון','האגדה הקוסמית'],premLevel=p=>p.owned.includes('legend')?3:p.owned.includes('dragonwar')?2:p.owned.includes('goldknight')?1:0;
 const SHOPm=Object.fromEntries(SHOP.map(s=>[s.id,s]));
 const CATS=[['char','דמויות'],['hat','כובעים'],['pet','חיות מחמד'],['tool','כלים'],['up','שדרוגים']];
 
@@ -544,12 +577,12 @@ const CLOUD=!!API;
 const KEY='wordquest_v2',CKEY='wordquest_cloud';let S,P=null,saveWarned=false,TOKEN=null,ADM=null,OUTS={};
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const PFIELDS=['char','hat','pet','owned','coins','inv','stars','passed','at','lastDay','ws','ss','tm'];
+const PFIELDS=['char','hat','pet','owned','coins','inv','stars','passed','at','lastDay','ws','ss','tm','duel'];
 const profileOf=p=>Object.fromEntries(PFIELDS.map(f=>[f,p[f]]));
 function addDay(p,t,v){if(!v)return;const d=dayKey(t);p.pts[d]=(p.pts[d]||0)+v}
 function bump(p,e){const w=p.ws[e.w]=p.ws[e.w]||[0,0];w[0]++;w[1]+=e.c;const s=p.ss[e.k]=p.ss[e.k]||[0,0];s[0]++;s[1]+=e.c;addDay(p,e.t,e.pt)}
 function normalize(p,evs,runs){if(!p.ws||!p.ss||!p.pts){p.ws={};p.ss={};p.pts={};for(const e of evs||[])if(e.p===p.id)bump(p,e);for(const r of runs||[])if(r.p===p.id)addDay(p,r.t,r.pt)}
- p.tm=p.tm||{};p.inv=p.inv||{hint:0,shield:0};p.owned=p.owned||['noa','ido','tamar'];p.stars=p.stars||{};p.passed=p.passed||{};if(typeof p.at!=='number')p.at=0;if(typeof p.coins!=='number')p.coins=0;return p}
+ p.tm=p.tm||{};p.duel=p.duel||{w:0,n:0,ids:[]};p.inv=p.inv||{hint:0,shield:0};p.owned=p.owned||['noa','ido','tamar'];p.stars=p.stars||{};p.passed=p.passed||{};if(typeof p.at!=='number')p.at=0;if(typeof p.coins!=='number')p.coins=0;return p}
 function load(){
  if(CLOUD){let c=null;try{c=JSON.parse(localStorage.getItem(CKEY))}catch(e){}S={players:{},events:[],runs:[],mute:!!(c&&c.mute)};OUTS=(c&&c.out)||{};return}
  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -637,6 +670,9 @@ function hat(h){
  if(h==='flowers')return [[22,32,'#ff5a7a'],[34,18,'#ffd23f'],[50,13,'#fff'],[66,18,'#ff9ad5'],[78,32,'#ffd23f']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7.5" fill="${c}" stroke="#2a1b3d" stroke-width="2"/><circle cx="${x}" cy="${y}" r="2.6" fill="#ff9800"/>`).join('');
  if(h==='tophat')return `<rect x="33" y="-12" width="34" height="34" rx="3" fill="#2a1b3d"/><rect x="33" y="9" width="34" height="7" fill="#ff5a7a"/><ellipse cx="50" cy="22" rx="30" ry="6" fill="#2a1b3d"/>`;
  if(h==='pirhat')return `<path d="M10 30 Q50 -16 90 30 Q50 17 10 30Z" fill="#2a1b3d" stroke="#fff" stroke-width="1.5"/><circle cx="50" cy="11" r="5" fill="#fff"/><path d="M44 19 L56 24 M56 19 L44 24" stroke="#fff" stroke-width="2"/>`;
+ if(h==='dcrown')return `<path d="M28 24 L31 0 L41 12 L50 -8 L59 12 L69 0 L72 24Z" fill="#e6ecf5" ${O}/><circle cx="50" cy="11" r="4.5" fill="#4fb3ff" stroke="#2a1b3d" stroke-width="1.5"/><circle cx="37" cy="16" r="3" fill="#ff5a7a"/><circle cx="63" cy="16" r="3" fill="#2fb866"/><path d="M31 0 l0 0 M50 -8 l0 0" /><circle cx="50" cy="-8" r="2.5" fill="#fff"/>`;
+ if(h==='dhelm')return `<path d="M17 34 Q18 6 50 6 Q82 6 83 34 Q66 22 50 22 Q34 22 17 34Z" fill="#3fae5a" ${O}/><path d="M26 14 Q14 -4 22 -14 Q30 2 36 10Z M74 14 Q86 -4 78 -14 Q70 2 64 10Z" fill="#fff4d6" ${O}/><path d="M42 7 L50 -6 L58 7Z" fill="#ffd23f" ${O}/>`;
+ if(h==='halo')return `<ellipse cx="50" cy="4" rx="26" ry="7" fill="none" stroke="#ffd23f" stroke-width="4"/>`+[[24,4],[37,-2],[50,-4],[63,-2],[76,4]].map(([x,y])=>`<path transform="translate(${x},${y}) scale(.42)" d="${STAR}" fill="#fff6c2" stroke="#e2a400" stroke-width="2.4"/>`).join('');
  if(h==='horn')return `<path d="M43 18 L50 -18 L57 18Z" fill="#ffe28a" ${O}/><path d="M45 8 L55 4 M46 -2 L54 -5" stroke="#e2a400" stroke-width="2"/>`;
  return ''}
 function av(c,h){const k=CH[c]||CH.noa;let s=(k.aura?`<defs><radialGradient id="au_${c}"><stop offset="0" stop-color="${k.aura}" stop-opacity=".85"/><stop offset="1" stop-color="${k.aura}" stop-opacity="0"/></radialGradient><linearGradient id="cape" x1="0" x2="1"><stop offset="0" stop-color="#ff5a7a"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".65" stop-color="#2fb866"/><stop offset="1" stop-color="#4fb3ff"/></linearGradient></defs><circle cx="50" cy="58" r="58" fill="url(#au_${c})"/>${[[8,20],[90,30],[14,86],[88,94],[50,-10]].map(([x,y])=>`<path transform="translate(${x},${y}) scale(.35)" d="${STAR}" fill="#fff"/>`).join('')}`:'')+(k.st==='legend'?`<path d="M26 74 Q50 64 74 74 L88 114 Q50 106 12 114Z" fill="url(#cape)" ${O}/>`:'')+(k.st==='drag'?`<path d="M68 100 Q94 100 96 82 Q88 92 70 90Z" fill="#3fae5a" ${O}/>`:'')+`<ellipse cx="50" cy="114" rx="28" ry="6" fill="#2a1b3d" opacity=".2"/><ellipse cx="40" cy="108" rx="9" ry="6" fill="#2a1b3d"/><ellipse cx="60" cy="108" rx="9" ry="6" fill="#2a1b3d"/>`;
@@ -865,12 +901,13 @@ function makeLevel(L){const r=L.r,cur=regWords(r,L.half),rev=reviewWords(r),pool
 let R=null;const cur=()=>R.qs[R.i];
 function startLevel(i,preview){if(preview){P='__preview';S.players.__preview=normalize({id:'__preview',name:'תצוגה',char:'noa',owned:[],coins:0,inv:{hint:99,shield:0,double:0},stars:{},passed:{},ws:{},ss:{},pts:{},at:0})}
  const p=me(),L=LVS[i],qs=makeLevel(L);
- R={L,idx:i,preview:!!preview,qs,n0:qs.length,i:0,n:0,first:0,mistakes:0,shield:(p.inv.shield||0)>0,coins:0,points:0,streak:0,t0:Date.now()};
+ R={L,idx:i,preview:!!preview,qs,n0:qs.length,i:0,n:0,first:0,mistakes:0,shN:(p.inv.gshield||0)>0?3:(p.inv.shield||0)>0?1:0,shT:(p.inv.gshield||0)>0?'gshield':'shield',shUsed:false,mult:1,coins:0,points:0,streak:0,t0:Date.now()};
  $('#boss').hidden=L.type!=='boss';$('#lv-coins').textContent='0';$('#lv-n').textContent='שלב '+L.n+(preview?' · תצוגה':'');show('lv');renderQ()}
 function tools(){const p=me(),q=cur();$('#n-hint').textContent=p.inv.hint||0;
  $('#t-hint').disabled=!(p.inv.hint>0)||R.answered||q.kind==='speak'||q.hinted;
- const dbl=$('#t-dbl');dbl.hidden=!(R.double||(p.inv.double||0)>0);dbl.disabled=!!R.double;dbl.innerHTML=R.double?'⚡ כפול פעיל':'⚡ כפול ×<b>'+(p.inv.double||0)+'</b>';
- $('#t-shield').hidden=!R.shield;$('#streak').textContent=R.streak>=3?'🔥 רצף '+R.streak:'';
+ const dbl=$('#t-dbl'),tri=$('#t-tri');dbl.hidden=!(R.mult===2||(R.mult<2&&(p.inv.double||0)>0));dbl.disabled=R.mult>=2;dbl.innerHTML=R.mult===2?'⚡ כפול פעיל':'⚡ כפול ×<b>'+(p.inv.double||0)+'</b>';
+ tri.hidden=!(R.mult===3||(R.mult<3&&(p.inv.triple||0)>0));tri.disabled=R.mult>=3;tri.innerHTML=R.mult===3?'🔥 משולש פעיל':'🔥 משולש ×<b>'+(p.inv.triple||0)+'</b>';
+ const sh=$('#t-shield');sh.hidden=!(R.shN>0);sh.textContent=R.shT==='gshield'?'🔰 מגן זהב ×'+R.shN:'🛡️ מגן';$('#streak').textContent=R.streak>=3?'🔥 רצף '+R.streak:'';
  if(R.L.type==='boss'){const nd=Math.ceil(R.n0*bossNeed(R.L.tier)),hits=R.first;$('#hp').style.width=Math.max(0,100-hits/nd*100)+'%';$('#hp-t').textContent=hits>=nd?'השומר מתנדנד! עוד קצת…':'צריך עוד '+(nd-hits)+' פגיעות כדי לנצח'}}
 const spk=(t,big)=>`<button class="spk${big?' huge':''}" data-say="${esc(t)}" aria-label="השמעה">🔊</button>${big?'':`<button class="spk" data-say="${esc(t)}" data-slow="1" aria-label="השמעה איטית">🐢</button>`}`;
 function renderQ(){const q=cur(),el=$('#q');R.answered=false;$('#fb').hidden=true;
@@ -913,7 +950,8 @@ $('#q').addEventListener('click',e=>{const t=e.target;
  const tl=t.closest('.tile');if(tl){const i=R.slots.indexOf(null);if(i<0)return;SFX.tap();R.slots[i]=+tl.dataset.t;drawSpell();spellFull();return}
  const sl=t.closest('.slot');if(sl&&R.slots[+sl.dataset.i]!=null){R.slots[+sl.dataset.i]=null;drawSpell();return}
  if(t.closest('#sp-del')){for(let i=R.slots.length-1;i>=0;i--)if(R.slots[i]!=null){R.slots[i]=null;break}drawSpell()}});
-$('#t-dbl').onclick=()=>{const p=me();if(R.double||!(p.inv.double>0))return;R.double=true;p.inv.double--;save();SFX.coin();toast('נקודות ומטבעות כפולים עד סוף השלב!');tools()};
+$('#t-tri').onclick=()=>{const p=me();if(R.mult>=3||!(p.inv.triple>0))return;R.mult=3;p.inv.triple--;save();SFX.coin();toast('נקודות ומטבעות פי 3 עד סוף השלב!');tools()};
+$('#t-dbl').onclick=()=>{const p=me();if(R.mult>=2||!(p.inv.double>0))return;R.mult=2;p.inv.double--;save();SFX.coin();toast('נקודות ומטבעות כפולים עד סוף השלב!');tools()};
 const own=id=>(me().owned||[]).includes(id);
 $('#t-hint').onclick=()=>{const p=me(),q=cur();if(!(p.inv.hint>0)||R.answered||q.hinted)return;
  if(q.kind==='spell'){let i=0;while(i<q.word.length&&R.slots[i]!=null&&q.tiles[R.slots[i]]===q.word[i])i++;for(let j=i;j<R.slots.length;j++)R.slots[j]=null;
@@ -925,8 +963,8 @@ function logEv(q,ok,pt){if(R.preview)return;const e={p:P,t:Date.now(),l:R.L.id,k
  if(CLOUD){const o=outOf(P),{p,...x}=e;o.events.push(x);if(pt){const d=dayKey(e.t);o.pts[d]=(o.pts[d]||0)+pt}}}
 const PRAISE=['מעולה!','כל הכבוד!','בול!','יש!','מושלם!','איזה יופי!','וואו!'];
 function answer(ok,opt){if(R.answered)return;R.answered=true;const q=cur(),p=me();let shieldUsed=false,coins=0,pts=0;
- if(!q.retry){R.n++;if(ok)R.first++;else if(R.shield){R.shield=false;shieldUsed=true;p.inv.shield--}else R.mistakes++}
- if(ok){R.streak++;pts=q.retry?2:10;coins=q.retry?0:2;if(!q.retry&&R.streak>=3)coins++;if(!q.retry&&own('magnet'))coins++;if(own('clover'))pts=Math.round(pts*1.25);if(R.double){pts*=2;coins*=2}SFX.ok();if(coins)setTimeout(SFX.coin,280);
+ if(!q.retry){R.n++;if(ok)R.first++;else if(R.shN>0){R.shN--;shieldUsed=true;if(!R.shUsed){R.shUsed=true;p.inv[R.shT]=Math.max(0,(p.inv[R.shT]||0)-1)}}else R.mistakes++}
+ if(ok){R.streak++;pts=q.retry?2:10;coins=q.retry?0:2;if(!q.retry&&R.streak>=3)coins++;if(!q.retry&&own('magnet'))coins++;if(own('clover'))pts=Math.round(pts*1.25);if(R.mult>1){pts*=R.mult;coins*=R.mult}SFX.ok();if(coins)setTimeout(SFX.coin,280);
   if(R.L.type==='boss'&&!q.retry){const b=$('#bface');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}}
  else{R.streak=0;SFX.no();if(!q.retry&&q.kind!=='speak'){const c={...q,retry:true,hinted:false};if(c.opts)c.opts=shuffle(c.opts);if(c.tiles)c.tiles=shuffle(c.tiles);R.qs.push(c)}}
  R.coins+=coins;R.points+=pts;if(!(opt&&opt.nolog))logEv(q,ok,pts);save();
@@ -986,7 +1024,7 @@ const L=R.L,p=me(),n=R.n||1,acc=R.first/n;lastIdx=R.idx;let stars;
  if(L.type==='boss'&&stars>0&&!p.passed[L.id]){bonus+=25;msg='ניצחתם את שומר האזור!'}
  else if(stars>best&&best>0)msg='שיא חדש!';
  if(!stars)msg=L.type==='boss'?'שומר האזור עדיין עומד. צריך לפחות '+Math.round(bossNeed(L.tier)*100)+'% תשובות נכונות בניסיון ראשון.':'כמעט! עוד ניסיון אחד וזה שלכם.';
- let pt=stars*10+(own('champ')?stars*10:0);if(R.double){pt*=2;bonus*=2}p.coins+=R.coins+bonus;p.stars[L.id]=Math.max(best,stars);if(stars>0)p.passed[L.id]=true;
+ let pt=stars*10+(own('champ')?stars*10:0);if(R.mult>1){pt*=R.mult;bonus*=R.mult}p.coins+=R.coins+bonus;p.stars[L.id]=Math.max(best,stars);if(stars>0)p.passed[L.id]=true;
  const run={p:P,t:Date.now(),l:L.id,dur:Math.round((Date.now()-R.t0)/1000),stars,acc:+acc.toFixed(2),pt};S.runs.push(run);addDay(p,run.t,pt);
  if(CLOUD){const o=outOf(P),{p:_,...x}=run;o.runs.push(x);if(pt){const d=dayKey(run.t);o.pts[d]=(o.pts[d]||0)+pt}}save();
  const newly=REG.findIndex((g,r)=>!openBefore[r]&&regionOpen(r,p));
@@ -1008,17 +1046,18 @@ $('#shop-tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if
 const fmtC=n=>Number(n).toLocaleString('en-US');
 function drawShop(){const p=me();$('#shop-coins').textContent=fmtC(p.coins);
  document.querySelectorAll('#shop-tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.cat===shopCat));
- $('#shop-prev').innerHTML=avSvg(p.char,p.hat)+`<div><h3 style="margin:0">${esc(p.name)}</h3><p class="muted">${p.pet?'חיית מחמד: '+SHOPm[p.pet].e:''} 🪄 ${p.inv.hint||0} · 🛡️ ${p.inv.shield||0} · ⚡ ${p.inv.double||0}</p></div>`;
+ $('#shop-prev').innerHTML=avSvg(p.char,p.hat)+`<div><h3 style="margin:0">${esc(p.name)}</h3><p class="muted">${p.pet?'חיית מחמד: '+SHOPm[p.pet].e:''} 🪄 ${p.inv.hint||0} · 🛡️ ${p.inv.shield||0} · ⚡ ${p.inv.double||0}${p.inv.triple?' · 🔥 '+p.inv.triple:''}${p.inv.gshield?' · 🔰 '+p.inv.gshield:''}</p></div>`;
  $('#shop-grid').innerHTML=SHOP.filter(s=>s.cat===shopCat).map(s=>{const own=p.owned.includes(s.id);
   const pic=s.cat==='char'?avSvg(s.id,p.hat):s.cat==='hat'?avSvg(p.char,s.id):`<div class="ie">${s.e}</div>`;
   const on=(s.cat==='char'&&p.char===s.id)||(s.cat==='hat'&&p.hat===s.id)||(s.cat==='pet'&&p.pet===s.id);
-  let btn;if(s.cat==='up')btn=own?'<button class="btn w sm" disabled>שלכם ✓</button>':`<button class="btn sm" data-buy="${s.id}" ${p.coins<s.price?'disabled':''}>${p.coins<s.price?'חסרים '+fmtC(s.price-p.coins):'קנייה · '+fmtC(s.price)}</button>`;
+  const lock=s.lvl&&premLevel(p)<s.lvl;let btn;if(lock)btn=`<button class="btn sm" disabled>🔒 רק ל${PREM[s.lvl]}${s.lvl<3?' ומעלה':''}</button>`;
+  else if(s.cat==='up')btn=own?'<button class="btn w sm" disabled>שלכם ✓</button>':`<button class="btn sm" data-buy="${s.id}" ${p.coins<s.price?'disabled':''}>${p.coins<s.price?'חסרים '+fmtC(s.price-p.coins):'קנייה · '+fmtC(s.price)}</button>`;
   else if(s.cat==='tool')btn=`<button class="btn sm" data-buy="${s.id}" ${p.coins<s.price?'disabled':''}>קנייה · ${s.price}</button>`;
   else if(own)btn=on?(s.cat==='char'?`<button class="btn w sm" disabled>בשימוש</button>`:`<button class="btn w sm" data-off="${s.id}">להוריד</button>`):`<button class="btn g sm" data-use="${s.id}">לבחור</button>`;
   else btn=`<button class="btn sm" data-buy="${s.id}" ${p.coins<s.price?'disabled':''}>${p.coins<s.price?'חסרים '+fmtC(s.price-p.coins):'קנייה · '+fmtC(s.price)}</button>`;
-  return `<div class="item${s.prem?' prem':''}">${pic}<b>${s.prem?'⭐ ':''}${s.name}</b><small>${s.d||(s.cat==='tool'?'':own?'שלכם':'')}${s.cat==='tool'?' · יש לכם '+(p.inv[s.id]||0):''}</small>${btn}</div>`}).join('')}
+  return `<div class="item${s.prem||s.lvl?' prem':''}">${pic}<b>${s.prem||s.lvl?'⭐ ':''}${s.name}</b><small>${s.lvl?'מיוחד ל'+PREM[s.lvl]+(s.lvl<3?' ומעלה':'')+'. ':''}${s.d||(s.cat==='tool'?'':own?'שלכם':'')}${s.cat==='tool'?' · יש לכם '+(p.inv[s.id]||0):''}</small>${btn}</div>`}).join('')}
 $('#shop-grid').addEventListener('click',e=>{const p=me(),b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.dataset.buy){const s=SHOPm[b.dataset.buy];if(p.coins<s.price)return;p.coins-=s.price;if(s.cat==='tool')p.inv[s.id]=(p.inv[s.id]||0)+1;else{p.owned.push(s.id);equip(s)}SFX.ching();toast('קניתם '+s.name+'!')}
+ if(b.dataset.buy){const s=SHOPm[b.dataset.buy];if(p.coins<s.price)return;p.coins-=s.price;if(s.lvl&&premLevel(p)<s.lvl)return;if(s.id==='hintpack')p.inv.hint=(p.inv.hint||0)+10;else if(s.cat==='tool')p.inv[s.id]=(p.inv[s.id]||0)+1;else{p.owned.push(s.id);equip(s)}SFX.ching();toast('קניתם '+s.name+'!')}
  else if(b.dataset.use){equip(SHOPm[b.dataset.use]);SFX.tap()}
  else if(b.dataset.off){const s=SHOPm[b.dataset.off];if(s.cat==='hat')p.hat=null;if(s.cat==='pet')p.pet=null;SFX.tap()}
  save();drawShop()});
@@ -1043,6 +1082,7 @@ function champList(res,ps){const rows=ps.filter(p=>res.c[p.id]).sort((a,b)=>res.
 function drawChamps(){const {day,week,ps}=champions(),nm=ids=>ids.map(id=>(ps.find(p=>p.id===id)||{}).name).filter(Boolean).join(', ');
  $('#b-champ').innerHTML=`<div class="card pad champ"><h3>🏆 אלופי היום</h3>${day.lastK?`<p class="last">אלופי היום האחרון (${day.lastK.split('-').reverse().slice(0,2).join('.')}): ${esc(nm(day.last))}</p>`:''}${champList(day,ps)}</div>
  <div class="card pad champ"><h3>🏆 אלופי השבוע</h3>${week.lastK?`<p class="last">אלופי השבוע שהסתיים: ${esc(nm(week.last))}</p>`:''}${champList(week,ps)}</div>
+ <div class="card pad champ"><h3>⚔️ אלופי הדו-קרב</h3>${champList({c:Object.fromEntries(ps.filter(p=>p.duel&&p.duel.w).map(p=>[p.id,p.duel.w]))},ps).replace(/🏆 ×/g,'⚔️ ×').replace('עוד אין אלופים. האלוף הראשון ייקבע כשהתקופה הראשונה תיגמר.','עוד לא היו ניצחונות בדו-קרב.')}</div>
  <p class="note">אלוף = מי שצבר הכי הרבה נקודות ביום או בשבוע שכבר נגמרו. בתיקו כל המובילים מקבלים ניצחון.</p>`}
 function drawBoard(){document.querySelectorAll('#b-tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.per===per));
  const ch=per==='champ';$('#b-list').hidden=ch;$('#b-note').hidden=ch;$('#b-champ').hidden=!ch;
@@ -1051,7 +1091,7 @@ function drawBoard(){document.querySelectorAll('#b-tabs .tab').forEach(b=>b.clas
  const rows=Object.values(S.players).map(p=>({p,s:totalPts(p,from)})).sort((a,b)=>b.s-a.s);
  $('#b-list').innerHTML=rows.map((r,i)=>`<li class="${r.p.id===P?'mine':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>${avSvg(r.p.char,r.p.hat)}<span class="nm">${esc(r.p.name)}</span><span class="sc">★ ${r.s}</span></li>`).join('')}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const t=g.dataset.go;SFX.tap();
- if(t==='login')showLogin();else if(t==='map')showMap();else if(t==='shop'){drawShop();show('shop')}else if(t==='board')openBoard()});
+ if(t==='login')showLogin();else if(t==='map')showMap();else if(t==='shop'){drawShop();show('shop')}else if(t==='board')openBoard();else if(t==='duel')openDuelMenu()});
 async function openBoard(){show('board');drawBoard();if(!CLOUD)return;try{const j=await api('list'),m={},mine=me();for(const p of j.players)m[p.id]=p;if(mine)m[mine.id]=mine;S.players=m;drawBoard()}catch(e){}}
 
 /* ================= PARENT AREA ================= */
@@ -1150,6 +1190,78 @@ function showContent(r){cntR=r;document.querySelectorAll('#cnt-tabs .tab').forEa
  $('#cnt-body').innerHTML=h;show('cnt')}
 $('#cnt-body').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;SFX.tap();startLevel(+b.dataset.pv,true)});
 function endPreview(){stopMic();R=null;delete S.players.__preview;P=null;showContent(cntR);setTimeout(()=>{const el=document.querySelector('#cnt-body');if(el)el.scrollIntoView()},0)}
+
+/* ================= DUEL ================= */
+let DL=null;
+const openReg=p=>{let r=0;for(let k=0;k<REG.length;k++)if(regionOpen(k,p))r=k;return r};
+function openDuelMenu(){if(!CLOUD){toast('דו-קרב זמין רק כשהמשחק מחובר לשרת');return}const d=me().duel||{w:0,n:0};
+ $('#dm-info').innerHTML=`<h3 style="margin-top:0">איך זה עובד?</h3><p>שחקן אחד פותח דו-קרב ובוחר קוד של 4 ספרות. השני לוחץ "הצטרפות" ומקליד את אותו קוד.</p>
+ <p>יש 10 שאלות, ולכל שאלה 15 שניות. תשובה נכונה שווה עד 1,000 נקודות, ככל שעונים מהר יותר מקבלים יותר. מי שעונה ראשון ונכון מקבל עוד 200.</p>
+ <p>בסוף: נקודות לטבלה ומטבעות לשניכם, והמנצח מקבל ⚔️ ניצחון בדו-קרב.</p><p class="muted">השאלות מהאזור הכי מתקדם ששניכם כבר פתחתם.</p>
+ <h3>⚔️ הניצחונות שלך: ${d.w||0} מתוך ${d.n||0} דו-קרבות</h3>`;show('dm')}
+const dlErr=e=>({code_taken:'הקוד הזה כבר בשימוש, בחרו קוד אחר',not_found:'לא נמצא דו-קרב פתוח עם הקוד הזה',duel_full:'הדו-קרב הזה כבר התחיל',own_duel:'זה הדו-קרב שלך. החבר/ה צריכים להקליד את הקוד'}[e.code]||errMsg(e));
+$('#dm-host').onclick=()=>{SFX.tap();pinAsk({title:'בחרו קוד לדו-קרב',sub:'4 ספרות שתגידו לחבר/ה',av:'<div style="font-size:64px">⚔️</div>',back:()=>show('dm'),done:async c=>{
+ try{const j=await api('duelCreate',{token:TOKEN,code:c,open:openReg(me())});startDuel(j.id,'host',c);return true}catch(e){return dlErr(e)}}})};
+$('#dm-join').onclick=()=>{SFX.tap();pinAsk({title:'הצטרפות לדו-קרב',sub:'הקלידו את הקוד שקיבלתם',av:'<div style="font-size:64px">⚔️</div>',back:()=>show('dm'),done:async c=>{
+ try{const j=await api('duelJoin',{token:TOKEN,code:c,open:openReg(me())});startDuel(j.id,'guest',c);return true}catch(e){return dlErr(e)}}})};
+function startDuel(id,role,code){stopDuel();DL={id,role,code,my:{},off:0,rtt:1e9,st:null,shownQ:-1,revealQ:-1,lastCount:null,sentQ:false,done:false};
+ $('#dl-q').innerHTML='<p class="dlmsg">מתחברים…</p>';$('#dl-vs').innerHTML='';$('#dl-bar').hidden=true;show('dl');
+ DL.poll=setInterval(dlPoll,700);DL.tick=setInterval(dlTick,100);dlPoll()}
+function stopDuel(){if(!DL)return;clearInterval(DL.poll);clearInterval(DL.tick);DL=null}
+const srvNow=()=>Date.now()+(DL?DL.off:0);
+async function dlPoll(){if(!DL||DL.busy)return;if(!$('#s-dl').classList.contains('on')){stopDuel();return}DL.busy=true;const d=DL,t0=Date.now();
+ try{const st=await api('duelState',{token:TOKEN,id:d.id});const t1=Date.now(),rtt=t1-t0;if(rtt<=d.rtt+40){d.off=st.now-(t0+t1)/2;d.rtt=Math.min(d.rtt,rtt)}if(DL===d){d.st=st;dlRender()}}
+ catch(e){if(e.code==='bad_token'){stopDuel();showLogin();return}}finally{d.busy=false}}
+function dlVs(st){const me_=st.players.find(x=>x.id===P),op=st.players.find(x=>x.id!==P),ans=st.answered||[];
+ const pl=(x,mine)=>x?`<div class="pl">${avSvg(x.char,x.hat)}<span class="nm">${mine?'את/ה':esc(x.name)}</span><span class="sc">${fmtC(st.scores[x.id]||0)}</span>${st.phase==='question'&&ans.includes(x.id)?'<span class="ok">ענה ✓</span>':''}</div>`:'<div class="pl"><div style="font-size:44px">❓</div><span class="nm">מחכים…</span></div>';
+ $('#dl-vs').innerHTML=pl(me_,true)+'<span class="mid">⚔️</span>'+pl(op,false)}
+function dlQhtml(q){if(q.k==='sent')return `<div class="prompt"><div class="big-e">${q.e}</div></div><div class="sent" dir="ltr">${esc(q.s).replace('___','<span class="blank">?</span>')}</div><div class="opts">${q.o.map(o=>`<button class="opt" dir="ltr" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ const w=W[q.w]||{he:'',e:''};let pr,ask,opt;
+ if(q.m==='pic'){pr=`<div class="big-e">${w.e}</div>`;ask='איזו מילה מתאימה לתמונה?';opt=o=>`<button class="opt" dir="ltr" data-v="${esc(o)}">${esc(o)}</button>`}
+ else if(q.m==='en2he'){pr=`<div class="word" dir="ltr">${esc(q.w)}</div>`;ask='מה פירוש המילה?';opt=o=>`<button class="opt" data-v="${esc(o)}">${esc((W[o]||{}).he||o)}</button>`}
+ else{pr=`<div class="word">${esc(w.he)}</div>`;ask='איך אומרים את זה באנגלית?';opt=o=>`<button class="opt" dir="ltr" data-v="${esc(o)}">${esc(o)}</button>`}
+ return `<div class="prompt">${pr}</div><p class="ask">${ask}</p><div class="opts">${q.o.map(opt).join('')}</div>`}
+function dlRender(){const d=DL,st=d.st;if(!st)return;dlVs(st);const box=$('#dl-q');
+ if(st.status==='waiting'){$('#dl-bar').hidden=true;box.innerHTML=d.role==='host'?`<p class="dlmsg">מחכים שהחבר/ה יצטרפו…</p><p class="dlmsg">הקוד לדו-קרב:</p><div class="dlcode">${d.code}</div><button class="btn w" id="dl-cancel">ביטול</button>`:'<p class="dlmsg">מתחברים…</p>';return}
+ if(st.status==='cancelled'){$('#dl-bar').hidden=true;box.innerHTML='<p class="dlmsg">הדו-קרב בוטל</p><button class="btn w" id="dl-back">חזרה</button>';clearInterval(d.poll);return}
+ if(st.status==='joined'){box.innerHTML='<p class="dlmsg">היריב/ה הצטרפו! מכינים שאלות…</p>';
+  if(d.role==='host'&&!d.sentQ){d.sentQ=true;const r=Math.min(...Object.values(st.open||{0:0}));api('duelQuestions',{token:TOKEN,id:d.id,qs:duelQs(r)}).catch(()=>{d.sentQ=false})}return}
+ if(st.status==='done'){dlEnd(st);return}
+ if(st.phase==='countdown'){$('#dl-bar').hidden=true;if(!box.querySelector('.dlcount'))box.innerHTML='<p class="dlmsg">מתחילים!</p><div class="dlcount" id="dl-cnt"></div>';return}
+ if(st.idx!==d.shownQ){d.shownQ=st.idx;box.innerHTML=`<p class="dlmsg" style="margin:2px">שאלה ${st.idx+1} מתוך ${st.n}</p>`+dlQhtml(st.q)+'<p class="dlmsg" id="dl-note"></p>';$('#dl-bar').hidden=false;
+  if(st.q.k!=='sent'&&st.q.m==='en2he')setTimeout(()=>say(st.q.w),200)}
+ if(d.my[st.idx]!=null){box.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===d.my[st.idx])b.classList.add('sel')});const n=$('#dl-note');if(n&&st.phase==='question')n.textContent='ענית! מחכים…'}
+ if(st.phase==='reveal'&&d.revealQ!==st.idx){d.revealQ=st.idx;const res=st.results[st.idx];if(!res)return;
+  box.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===res.a)b.classList.add('ok');else if(b.dataset.v===d.my[st.idx])b.classList.add('bad')});
+  const chip=x=>{const r=res.by[x.id];return `<span class="${r&&r.c?'c':'w'}">${x.id===P?'את/ה':esc(x.name)}: ${r?(r.c?'✓ +'+fmtC(r.pts)+(r.first?' ⚡ ראשון':''):'✗'):'לא ענה'}</span>`};
+  const n=$('#dl-note');if(n)n.outerHTML=`<div class="dlres">${st.players.map(chip).join('')}</div>`;
+  const mine=res.by[P];if(mine&&mine.c){SFX.ok();if(mine.first)setTimeout(SFX.coin,250)}else SFX.no();
+  if(st.q&&st.q.k==='sent')say(st.q.s.replace('___',res.a));else if(st.q)say(st.q.w)}}
+function dlTick(){const d=DL;if(!d||!d.st)return;const st=d.st;
+ if(st.status==='running'&&st.phase==='countdown'){const left=Math.ceil((st.qStart-srvNow())/1000),el=$('#dl-cnt');if(el&&left>0&&left!==d.lastCount){d.lastCount=left;el.textContent=left;SFX.tap()}}
+ if(st.status==='running'&&st.phase==='question'){const left=Math.max(0,st.qStart+st.qt-srvNow());$('#dl-bari').style.width=(left/st.qt*100)+'%'}
+ else $('#dl-bar').hidden=st.phase!=='question'}
+$('#s-dl').addEventListener('click',async e=>{const d=DL;if(e.target.id==='dl-back'||e.target.id==='dl-map'){stopDuel();if(e.target.id==='dl-map')showMap();else openDuelMenu();return}
+ if(e.target.id==='dl-again'){stopDuel();openDuelMenu();return}
+ if(e.target.id==='dl-cancel'&&d){api('duelCancel',{token:TOKEN,id:d.id}).catch(()=>{});stopDuel();openDuelMenu();return}
+ const b=e.target.closest('.opt');if(!b||!d||!d.st)return;const st=d.st;if(st.phase!=='question'||d.my[st.idx]!=null)return;
+ d.my[st.idx]=b.dataset.v;SFX.tap();b.classList.add('sel');dlRender();
+ try{await api('duelAnswer',{token:TOKEN,id:d.id,qi:st.idx,v:b.dataset.v})}catch(err){}dlPoll()});
+function duelQs(r){const cur=regWords(r,1),rev=reviewWords(r),pool=[...cur,...rev],ws=shuffle([...shuffle(cur).slice(0,4),...shuffle(rev.length?rev:cur).slice(0,2)]),modes=shuffle(['pic','pic','en2he','en2he','he2en','he2en']);
+ const ch=ws.map((w,i)=>{const q=qChoice(w,modes[i],pool);return {k:'choice',m:q.mode,w,o:q.opts,a:w,sk:q.mode}});
+ const se=shuffle(SENT[r]).slice(0,4).map(x=>({k:'sent',w:x.a,s:x.s,e:x.e,he:x.he,o:shuffle(x.o),a:x.a,sk:'sentence'}));
+ return shuffle([...ch,...se])}
+function dlEnd(st){const d=DL;clearInterval(d.poll);$('#dl-bar').hidden=true;const p=me(),op=st.players.find(x=>x.id!==P),my=st.scores[P]||0,their=op?(st.scores[op.id]||0):0;
+ const win=op&&my>their,tie=op&&my===their,correct=st.results.filter(r=>r.by[P]&&r.by[P].c).length,gain=Math.round(my/100),coins=correct*3+(win?30:0);
+ p.duel=p.duel||{w:0,n:0,ids:[]};p.duel.ids=p.duel.ids||[];
+ if(!p.duel.ids.includes(st.id)){p.duel.ids.push(st.id);if(p.duel.ids.length>30)p.duel.ids.shift();p.duel.n=(p.duel.n||0)+1;if(win)p.duel.w=(p.duel.w||0)+1;p.coins+=coins;
+  const now=Date.now();addDay(p,now,gain);const o=outOf(P),dk=dayKey(now);if(gain)o.pts[dk]=(o.pts[dk]||0)+gain;
+  (st.qs||[]).forEach((q,i)=>{const r=st.results[i]&&st.results[i].by[P];if(!r)return;const e={p:P,t:now+i,l:'duel',k:q.sk||(q.k==='sent'?'sentence':q.m),w:q.w,c:r.c?1:0,r:0,pt:0};S.events.push(e);bump(p,e);const{p:_,...x}=e;o.events.push(x)});
+  save();setTimeout(()=>{if(win)SFX.win();setTimeout(SFX.ching,win?750:100)},200)}
+ $('#dl-q').innerHTML=`<div class="card pad dlend"><div class="big">${win?'🏆':tie?'🤝':'💪'}</div><h2>${win?'ניצחת בדו-קרב!':tie?'תיקו!':op?esc(op.name)+' ניצח/ה הפעם':'הדו-קרב נגמר'}</h2>
+ <p>הניקוד שלך: <b>${fmtC(my)}</b>${op?'<br>'+esc(op.name)+': <b>'+fmtC(their)+'</b>':''}<br>תשובות נכונות: <b>${correct}</b> מתוך ${st.n}</p>
+ <div class="gain" dir="ltr"><span class="pill"><i class="c"></i>+${coins}</span><span class="pill pts">★ +${gain}</span>${win?'<span class="pill">⚔️ +1</span>':''}</div>
+ <div class="row"><button class="btn w" id="dl-map">למפה</button><button class="btn g" id="dl-again">דו-קרב נוסף</button></div></div>`}
 
 /* ================= BOOT ================= */
 load();showLogin();
