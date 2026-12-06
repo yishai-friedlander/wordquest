@@ -56,6 +56,7 @@ h2{font-size:26px;margin:0 0 8px;line-height:1.1}h3{font-size:19px;margin:14px 0
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0 16px}
 .pbtn{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:4px 10px;font-weight:700;font-size:19px;text-align:start}
 .pbtn svg{width:42px;height:54px;flex:none}.pbtn small{display:block;color:var(--muted);font-size:13px}
+.precent h3{margin:6px 0 8px;font-size:17px;color:var(--muted)}.precent .plist{margin-top:0}.link.dark{color:var(--purple);margin:0 auto 10px}.upd{font-size:13px;color:var(--muted);text-align:center;min-height:1.2em;margin:0}
 .link{display:block;margin:6px auto 24px;background:none;border:0;color:#fff;font-weight:600;text-decoration:underline;min-height:44px}
 </style>
 <section class="scr on" id="s-login">
@@ -64,8 +65,10 @@ h2{font-size:26px;margin:0 0 8px;line-height:1.1}h3{font-size:19px;margin:14px 0
   <div class="lineup" id="lineup"></div>
   <div class="card pad">
     <h2>מי משחק?</h2>
+    <div id="precent"></div>
     <input id="psearch" type="search" placeholder="חיפוש לפי שם…" autocomplete="off" aria-label="חיפוש שחקן" hidden>
     <div class="plist" id="plist"></div>
+    <button class="link dark" id="pall" hidden></button>
     <button class="btn g wide" id="b-new">+ שחקן חדש</button>
   </div>
   <button class="link" id="b-parent">אזור הורים</button>
@@ -602,15 +605,17 @@ async function api(op,data,keep){let r;try{r=await fetch(API,{method:'POST',head
  if(!r.ok||!j||j.error){const er=new Error((j&&j.error)||'http_'+r.status);er.code=(j&&j.code)||'http';er.wait=j&&j.wait;throw er}return j}
 function errMsg(e){return {bad_pin:'הקוד לא נכון, נסו שוב',locked:'יותר מדי ניסיונות. נסו שוב בעוד '+Math.max(1,Math.ceil((e.wait||300)/60))+' דקות',not_found:'השחקן לא נמצא',name_taken:'השם הזה כבר תפוס',bad_name:'השם לא תקין',network:'אין חיבור לשרת, נסו שוב'}[e.code]||'משהו השתבש בשרת, נסו שוב'}
 const outOf=id=>OUTS[id]||(OUTS[id]={events:[],runs:[],pts:{}});
-let syncT=null,syncing=false,netWarned=false;
-function scheduleSync(){clearTimeout(syncT);syncT=setTimeout(sync,1500)}
-async function sync(keep){if(!CLOUD||!P||!TOKEN)return;if(syncing){scheduleSync();return}syncing=true;
- const pid=P,o=outOf(pid),ev=o.events.slice(0,300),rn=o.runs.slice(0,100),pa={...o.pts};
- try{await api('save',{token:TOKEN,profile:profileOf(S.players[pid]),events:ev,runs:rn,ptsAdd:pa},keep);
+let syncT=null,syncing=false,netWarned=false,lastSync=0,lastLook='';
+/* send progress to the server at most every 10 seconds while playing; right away at level end and on exit */
+function scheduleSync(){if(syncT)return;syncT=setTimeout(()=>{syncT=null;sync()},Math.max(1500,10000-(Date.now()-lastSync)))}
+function flushSync(){clearTimeout(syncT);syncT=null;return sync()}
+async function sync(keep){if(!CLOUD||!P||!TOKEN)return;if(syncing){scheduleSync();return}syncing=true;lastSync=Date.now();
+ const pid=P,o=outOf(pid),ev=o.events.slice(0,300),rn=o.runs.slice(0,100),pa={...o.pts},pl=S.players[pid],look=pl.char+'|'+(pl.hat||'');
+ try{await api('save',{token:TOKEN,profile:profileOf(pl),events:ev,runs:rn,ptsAdd:pa,look:look!==lastLook?1:0,name:pl.name},keep);lastLook=look;
   o.events.splice(0,ev.length);o.runs.splice(0,rn.length);for(const d in pa){o.pts[d]-=pa[d];if(o.pts[d]<=0)delete o.pts[d]}
   netWarned=false;try{localStorage.setItem(CKEY,JSON.stringify({mute:S.mute,out:OUTS}))}catch(e){}
   if(o.events.length||o.runs.length)scheduleSync()}
- catch(e){if(!netWarned){netWarned=true;toast('אין חיבור לשרת. ההתקדמות נשמרת בטלפון ותישלח כשהחיבור יחזור')}clearTimeout(syncT);syncT=setTimeout(sync,15000)}
+ catch(e){if(!netWarned){netWarned=true;toast('אין חיבור לשרת. ההתקדמות נשמרת בטלפון ותישלח כשהחיבור יחזור')}clearTimeout(syncT);syncT=setTimeout(()=>{syncT=null;sync()},15000)}
  finally{syncing=false}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLOUD&&P)sync(true)});
 function localMigration(name,pin){let L=null;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!L||!L.players)return null;
@@ -700,20 +705,37 @@ const avSvg=(c,h)=>`<svg viewBox="0 -16 100 136" aria-hidden="true">${av(c,h)}</
 /* ================= LOGIN ================= */
 $('#lineup').innerHTML=avSvg('ido','cap')+avSvg('noa','crown')+avSvg('tamar','flowers');
 function totalPts(p,from){if(!p||!p.pts)return 0;const d0=from?dayKey(from):'';let s=0;for(const d in p.pts)if(d>=d0)s+=p.pts[d];return s}
-function renderPlist(){const all=Object.values(S.players).filter(p=>p.id!=='__preview').sort((a,b)=>a.name.localeCompare(b.name,'he')),sb=$('#psearch');
- sb.hidden=!all.length;const q=sb.value.trim().replace(/\s+/g,' ').toLowerCase(),ps=q?all.filter(p=>p.name.toLowerCase().startsWith(q)):all;
- $('#plist').innerHTML=!all.length?'<p class="muted">עוד אין שחקנים. מתחילים?</p>':ps.length?ps.map(p=>`<button class="pbtn" data-pid="${esc(p.id)}">${avSvg(p.char,p.hat)}<span>${esc(p.name)}</span></button>`).join(''):'<p class="muted">אין שחקן ששמו מתחיל כך</p>'}
+/* login list: players who used this device come first; the full list only on search or on request */
+const RKEY='wq_recent';let showAll=false;
+function recentIds(){try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return[]}}
+function rememberDevice(id){if(id==='__preview')return;const r=[id,...recentIds().filter(x=>x!==id)].slice(0,6);try{localStorage.setItem(RKEY,JSON.stringify(r))}catch(e){}}
+const pbtn=p=>`<button class="pbtn" data-pid="${esc(p.id)}">${avSvg(p.char,p.hat)}<span>${esc(p.name)}</span></button>`;
+function renderPlist(){const all=Object.values(S.players).filter(p=>p.id!=='__preview').sort((a,b)=>a.name.localeCompare(b.name,'he')),sb=$('#psearch'),pall=$('#pall');
+ sb.hidden=!all.length;const q=sb.value.trim().replace(/\s+/g,' ').toLowerCase(),rec=recentIds().map(id=>S.players[id]).filter(Boolean);
+ $('#precent').innerHTML=!q&&rec.length?`<div class="precent"><h3>שחקנים במכשיר הזה</h3><div class="plist">${rec.map(pbtn).join('')}</div></div>`:'';
+ if(!all.length){$('#plist').innerHTML='<p class="muted">עוד אין שחקנים. מתחילים?</p>';pall.hidden=true;return}
+ if(q){const ps=all.filter(p=>p.name.toLowerCase().startsWith(q));$('#plist').innerHTML=ps.length?ps.map(pbtn).join(''):'<p class="muted">אין שחקן ששמו מתחיל כך</p>';pall.hidden=true;return}
+ const full=showAll||(!rec.length&&all.length<=24);
+ $('#plist').innerHTML=full?all.map(pbtn).join(''):(rec.length?'':'<p class="muted">הקלידו את השם שלכם בחיפוש</p>');
+ pall.hidden=full;pall.textContent='הצגת כל השחקנים ('+all.length+')'}
+$('#pall').onclick=()=>{showAll=true;SFX.tap();renderPlist()};
+$('#precent').addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b)openPin(b.dataset.pid)});
 $('#psearch').addEventListener('input',renderPlist);
 $('#psearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=document.querySelectorAll('#plist .pbtn');if(b.length===1)b[0].click()}});
-async function showLogin(){show('login');$('#psearch').value='';
- if(CLOUD){$('#plist').innerHTML='<p class="muted">טוענים שחקנים…</p>';
-  try{const j=await api('list'),m={};for(const p of j.players)m[p.id]=p;S.players=m}
-  catch(e){$('#plist').innerHTML='<p class="muted">אין חיבור לשרת.</p><button class="btn w sm" id="retry">לנסות שוב</button>';return}}
+const ROSKEY='wq_roster';
+async function showLogin(){show('login');$('#psearch').value='';showAll=false;
+ if(CLOUD){let cached=null;try{cached=JSON.parse(localStorage.getItem(ROSKEY))}catch(e){}
+  if(cached&&cached.length){S.players=Object.fromEntries(cached.map(p=>[p.id,p]));renderPlist()}
+  else{$('#precent').innerHTML='';$('#plist').innerHTML='<p class="muted">טוענים שחקנים…</p>'}
+  try{const j=await api('roster');if(P)return;const m={};for(const p of j.players)m[p.id]=p;S.players=m;try{localStorage.setItem(ROSKEY,JSON.stringify(j.players))}catch(e){}}
+  catch(e){if(!(cached&&cached.length)){$('#plist').innerHTML='<p class="muted">אין חיבור לשרת.</p><button class="btn w sm" id="retry">לנסות שוב</button>';return}}
+  if(!$('#s-login').classList.contains('on'))return}
  renderPlist()}
-$('#plist').addEventListener('click',e=>{if(e.target.id==='retry'){showLogin();return}const b=e.target.closest('.pbtn');if(!b)return;SFX.tap();const p=S.players[b.dataset.pid];
+$('#plist').addEventListener('click',e=>{if(e.target.id==='retry'){showLogin();return}const b=e.target.closest('.pbtn');if(b)openPin(b.dataset.pid)});
+function openPin(pid){SFX.tap();const p=S.players[pid];if(!p)return;
  pinAsk({title:'שלום '+p.name+'!',sub:'הקלידו את הקוד הסודי',av:avSvg(p.char,p.hat),help:true,back:showLogin,done:async c=>{
   if(!CLOUD){if(hsh(p.id+':'+c)!==p.pin)return 'הקוד לא נכון, נסו שוב';enter(p.id);return true}
-  try{const j=await api('login',{name:p.name,pin:c});TOKEN=j.token;S.players[j.player.id]=normalize(j.player);enter(j.player.id);return true}catch(er){return errMsg(er)}}})});
+  try{const j=await api('login',{name:p.name,pin:c});TOKEN=j.token;S.players[j.player.id]=normalize(j.player);enter(j.player.id);return true}catch(er){return errMsg(er)}}})}
 let newChar='noa';
 $('#b-new').onclick=()=>{SFX.tap();$('#nname').value='';$('#nerr').textContent='';newChar='noa';drawChars();show('new');setTimeout(()=>$('#nname').focus(),50)};
 function drawChars(){$('#nchars').innerHTML=['noa','ido','tamar'].map(c=>`<button class="chbtn${c===newChar?' on':''}" data-c="${c}" aria-label="דמות">${avSvg(c)}</button>`).join('')}
@@ -753,7 +775,7 @@ function activity(){if(!P||P==='__preview'||!me())return;const now=Date.now(),p=
  if(lastAct&&now-lastAct<=GAP_MAX){actMs+=now-lastAct;if(actMs>=1000){const sec=Math.floor(actMs/1000),d=dayKey(now);actMs-=sec*1000;p.tm=p.tm||{};p.tm[d]=(p.tm[d]||0)+sec}}
  lastAct=now}
 ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,activity,true));
-function enter(id){P=id;lastAct=Date.now();actMs=0;const p=me(),d=dayKey();showMap();
+function enter(id){P=id;lastAct=Date.now();actMs=0;const p=me(),d=dayKey();lastLook=p.char+'|'+(p.hat||'');rememberDevice(id);showMap();
  if(CLOUD){const o=outOf(id);if(o.events.length||o.runs.length||Object.keys(o.pts).length)scheduleSync()}
  if(p.lastDay!==d){p.lastDay=d;p.coins+=5;save();setTimeout(()=>{SFX.ching();toast('בונוס יומי: 5 מטבעות!');hud()},400)}}
 
@@ -861,7 +883,7 @@ $('#map').addEventListener('click',e=>{const g=e.target.closest('.gate');if(g){S
  if(n.dataset.home){walkTo(0);return}const i=+n.dataset.i;if(!unlocked(i,me())){toast(lockMsg(i));return}walkTo(i+1)});
 $('#sh-go').onclick=()=>{if(sheetAt>0)startLevel(sheetAt-1)};
 $('#b-mute').onclick=()=>{S.mute=!S.mute;save();hud();SFX.tap()};
-$('#b-exit').onclick=async()=>{save();if(CLOUD){clearTimeout(syncT);await sync()}lastAct=0;P=null;TOKEN=null;showLogin()};
+$('#b-exit').onclick=async()=>{save();if(CLOUD)await flushSync();lastAct=0;P=null;TOKEN=null;showLogin()};
 
 /* ================= QUESTIONS ================= */
 const regWords=(r,half)=>{const a=BANK.filter(b=>b[3]===r&&!GRAM.has(b[0])).map(b=>b[0]);return half===0?a.slice(0,REG[r].h0):a};
@@ -1026,7 +1048,7 @@ const L=R.L,p=me(),n=R.n||1,acc=R.first/n;lastIdx=R.idx;let stars;
  if(!stars)msg=L.type==='boss'?'שומר האזור עדיין עומד. צריך לפחות '+Math.round(bossNeed(L.tier)*100)+'% תשובות נכונות בניסיון ראשון.':'כמעט! עוד ניסיון אחד וזה שלכם.';
  let pt=stars*10+(own('champ')?stars*10:0);if(R.mult>1){pt*=R.mult;bonus*=R.mult}p.coins+=R.coins+bonus;p.stars[L.id]=Math.max(best,stars);if(stars>0)p.passed[L.id]=true;
  const run={p:P,t:Date.now(),l:L.id,dur:Math.round((Date.now()-R.t0)/1000),stars,acc:+acc.toFixed(2),pt};S.runs.push(run);addDay(p,run.t,pt);
- if(CLOUD){const o=outOf(P),{p:_,...x}=run;o.runs.push(x);if(pt){const d=dayKey(run.t);o.pts[d]=(o.pts[d]||0)+pt}}save();
+ if(CLOUD){const o=outOf(P),{p:_,...x}=run;o.runs.push(x);if(pt){const d=dayKey(run.t);o.pts[d]=(o.pts[d]||0)+pt}}save();if(CLOUD)flushSync();
  const newly=REG.findIndex((g,r)=>!openBefore[r]&&regionOpen(r,p));
  $('#res-reg').hidden=newly<0;if(newly>=0)$('#res-reg').textContent='🎉 נפתח אזור חדש: '+REG[newly].name+'!';
  else if(L.type==='boss'&&stars>0&&L.r<REG.length-1&&!regionOpen(L.r+1,p)){$('#res-reg').hidden=false;$('#res-reg').textContent='כדי לפתוח את '+REG[L.r+1].name+' חסרים עוד '+(need(L.r)-regStars(L.r,p))+' כוכבים. אפשר לשפר כוכבים בשלבים קודמים.'}
@@ -1092,7 +1114,8 @@ function drawBoard(){document.querySelectorAll('#b-tabs .tab').forEach(b=>b.clas
  $('#b-list').innerHTML=rows.map((r,i)=>`<li class="${r.p.id===P?'mine':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>${avSvg(r.p.char,r.p.hat)}<span class="nm">${esc(r.p.name)}</span><span class="sc">★ ${r.s}</span></li>`).join('')}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const t=g.dataset.go;SFX.tap();
  if(t==='login')showLogin();else if(t==='map')showMap();else if(t==='shop'){drawShop();show('shop')}else if(t==='board')openBoard();else if(t==='duel')openDuelMenu()});
-async function openBoard(){show('board');drawBoard();if(!CLOUD)return;try{const j=await api('list'),m={},mine=me();for(const p of j.players)m[p.id]=p;if(mine)m[mine.id]=mine;S.players=m;drawBoard()}catch(e){}}
+let boardAt=0;
+async function openBoard(){show('board');drawBoard();if(!CLOUD||Date.now()-boardAt<60000&&Object.values(S.players).some(p=>p.pts&&p.id!==P))return;try{const j=await api('list'),m={},mine=me();boardAt=Date.now();for(const p of j.players)m[p.id]=p;if(mine)m[mine.id]=mine;S.players=m;drawBoard()}catch(e){}}
 
 /* ================= PARENT AREA ================= */
 let parKid=null,parList={},parData=null;
@@ -1113,7 +1136,7 @@ async function drawOverview(){const box=$('#par-over');let rows=null,note='';
  ${rows.length?`<p class="ov-note${left<=30?' warn':''}">יש ${tot} שלבים. המתקדם ביותר בשלב ${best} (${esc(regOf(best))}), ${left?'נשארו לו '+left+' שלבים':'סיים את כל השלבים'}${left<=30?'. כדאי להוסיף שלבים חדשים.':'.'}</p>`:''}</div>`}
 async function showParent(){show('par');const body=$('#par-body');$('#par-over').innerHTML='';
  if(CLOUD){body.innerHTML='<div class="sec"><p class="muted">טוענים…</p></div>';
-  try{const j=await api('list');parList={};for(const p of j.players)parList[p.id]=p}catch(e){body.innerHTML='<div class="sec"><p>'+errMsg(e)+'</p></div>';return}}
+  try{const j=await api('roster');parList={};for(const p of j.players)parList[p.id]=p}catch(e){body.innerHTML='<div class="sec"><p>'+errMsg(e)+'</p></div>';return}}
  else parList=S.players;
  await drawOverview();
  const ps=Object.values(parList);if(!parKid||!parList[parKid])parKid=ps[0]?ps[0].id:null;
