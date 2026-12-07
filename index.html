@@ -1421,10 +1421,10 @@ function startRain(){stopGame();const p=me();
   if(t>=end||t>=RAIN.dur&&g.drops.every(d=>d.done)){document.removeEventListener('keydown',g.keys);document.removeEventListener('keyup',g.keyup);g.drops.forEach(d=>d.el&&d.el.remove());rainBuild();return}
   g.raf=requestAnimationFrame(step)};
  G.raf=requestAnimationFrame(step)}
-function rainBuild(){const g=G;if(g.caught.length<2){rainFinish();return}g.phase='build';g.end=Date.now()+120000;$('#rain-t').textContent='בונים מילים';SFX.ok();
+function rainBuild(){const g=G;if(g.caught.length<2){rainFinish();return}g.phase='build';$('#rain-time').textContent='';$('#rain-t').textContent='בונים מילים';SFX.ok();
  $('#rain-body').innerHTML=`<p class="ask">בנו מילים באנגלית מהאותיות שתפסתם. כל אות פעם אחת בלבד.</p><p class="note" style="margin:2px">ניקוד: סכום ערכי האותיות כפול מספר האותיות במילה</p>
  <div class="wbuild" id="rb"></div><div class="ltray" id="rt"></div><div class="row"><button class="btn w sm" id="r-del">⌫</button><button class="btn g sm" id="r-add">✔ הוספת המילה</button><button class="btn sm" id="r-done">סיום</button></div><ul class="wl" id="rw"></ul>`;
- rainDraw();g.timer=setInterval(()=>{const left=g.end-Date.now();$('#rain-time').textContent=fmtT(left);if(left<=0)rainTranslate()},250)}
+ rainDraw()}
 const wscore=w=>[...w].reduce((s,c)=>s+(LVAL[c]||0),0)*w.length;
 function rainDraw(){const g=G;$('#rb').innerHTML=g.cur.length?g.cur.map((i,k)=>`<button class="ltile" data-k="${k}">${g.caught[i]}<sub>${LVAL[g.caught[i]]}</sub></button>`).join(''):'<span class="ph">…</span>';
  $('#rt').innerHTML=g.caught.map((c,i)=>g.used.has(i)?'':`<button class="ltile" data-i="${i}" ${g.cur.includes(i)?'disabled':''}>${c}<sub>${LVAL[c]}</sub></button>`).join('');
