@@ -382,7 +382,7 @@ textarea{width:100%;height:120px;font:13px/1.3 monospace;direction:ltr}
 @media(min-width:600px){.wslist{grid-template-columns:1fr;align-content:start}}
 .wslist li{font-weight:700;font-size:17px;direction:ltr;text-align:left}.wslist li small{font-weight:500;color:var(--muted);font-size:13px;direction:rtl;unicode-bidi:isolate}
 .wslist li.done{color:#9a8fac;text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--pink)}
-.gres{text-align:center}.gres table{margin:8px auto;font-size:17px}.gres td{padding:3px 10px}.gres td:last-child{text-align:left;direction:ltr;font-weight:700}
+.gres{text-align:center}.rbest{background:#f3eefc;border-radius:14px;padding:8px 12px;margin:8px 0 12px}.rbest h3{margin:0 0 6px;font-size:17px}.rb{display:flex;align-items:center;gap:10px;padding:3px 0;text-align:start}.rb b{font-size:20px}.rb span{flex:1;color:var(--muted)}.rb i{font-style:normal;font-weight:700}.rb .spk{width:36px;height:36px;font-size:16px}.gres table{margin:8px auto;font-size:17px}.gres td{padding:3px 10px}.gres td:last-child{text-align:left;direction:ltr;font-weight:700}
 </style>
 <section class="scr" id="s-gm">
   <div class="bar"><button class="btn w sm" data-go="map">למפה</button><h2>🎮 משחקונים</h2></div>
@@ -1373,15 +1373,15 @@ function gameQuit(){ask('לצאת מהמשחק? התוצאה לא תישמר.',[
 $('#rain-x').onclick=gameQuit;$('#ws-x').onclick=gameQuit;
 function gameReward(kind,score,extra){let r={coins:0,pts:0,best:false,left:0};
  if(!SANDBOX){const p=me();p.mg=p.mg||{};const g=(p.mg[kind]=p.mg[kind]||{best:0,day:'',n:0,plays:0}),today=dayKey();if(g.day!==today){g.day=today;g.n=0}g.n++;g.plays++;
-  r.best=score>g.best&&score>0;if(r.best)g.best=score;r.coins=Math.max(1,Math.round(score/10));r.pts=Math.round(score/10);p.coins+=r.coins;
+  r.best=score>g.best&&score>0;if(r.best)g.best=score;r.coins=Math.max(1,Math.round(score/10));r.pts=kind==='rain'?score:Math.round(score/10);p.coins+=r.coins;
   if(r.pts){addDay(p,Date.now(),r.pts);if(CLOUD){const o=outOf(P),d=dayKey();o.pts[d]=(o.pts[d]||0)+r.pts}}
   if(extra)extra.forEach((x,i)=>{const e={p:P,t:Date.now()+i,l:'game',k:'en2he',w:x.w,c:x.c?1:0,r:0,pt:0};S.events.push(e);bump(p,e);if(CLOUD){const{p:_,...y}=e;outOf(P).events.push(y)}});
   save();if(CLOUD)flushSync()}
  return r}
-function gameResults(box,kind,rows,score,again){const r=gameReward(kind,score,G&&G.trans);stopGame();setTimeout(()=>{SFX.win();setTimeout(SFX.ching,700)},150);
+function gameResults(box,kind,rows,score,again,extra=''){const r=gameReward(kind,score,G&&G.trans);stopGame();setTimeout(()=>{SFX.win();setTimeout(SFX.ching,700)},150);
  box.innerHTML=`<div class="card pad gres"><div style="font-size:56px">${r.best?'🏅':'🎉'}</div><h2>${r.best?'שיא חדש!':'כל הכבוד!'}</h2><table>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}<tr><td><b>סך הכול</b></td><td>${score}</td></tr></table>
  ${SANDBOX?'<p class="muted">מפה לדוגמה: התוצאה לא נשמרה.</p>':`<div class="gain" dir="ltr"><span class="pill"><i class="c"></i>+${r.coins}</span><span class="pill pts">★ +${r.pts}</span></div>`}
- <div class="row"><button class="btn w" id="g-menu">למשחקונים</button><button class="btn g" id="g-again">שוב!</button></div></div>`;
+ ${extra}<div class="row"><button class="btn w" id="g-menu">למשחקונים</button><button class="btn g" id="g-again">שוב!</button></div></div>`;
  box.querySelector('#g-menu').onclick=openGames;box.querySelector('#g-again').onclick=again}
 
 /* ---------- Letter Rain ---------- */
@@ -1440,7 +1440,13 @@ $('#rain-body').addEventListener('click',e=>{const g=G;if(!g||g.phase!=='transla
 function rainFinish(){const g=G;g.phase='done';$('#rain-t').textContent='גשם אותיות';$('#rain-time').textContent='';
  const wsum=g.words.reduce((s,w)=>s+w.pts,0),score=g.caught.length+wsum;
  const rows=[['אותיות שנתפסו',g.caught.length],...g.words.map(w=>[`<span dir="ltr">${w.w}</span> ${w.tr?(w.ok?'✓':'✗'):''}`,w.pts])];if(!g.words.length)rows.push(['מילים','0']);
- gameResults($('#rain-body'),'rain',rows,score,startRain)}
+ gameResults($('#rain-body'),'rain',rows,score,startRain,rainBest(g))}
+$('#rain-body').addEventListener('click',e=>{const sp=e.target.closest('.rbest .spk');if(sp)say(sp.dataset.say)});
+/* the 3 most valuable words (with a Hebrew translation) that could be built from the caught letters */
+function rainBest(g){const have={};for(const c of g.caught)have[c]=(have[c]||0)+1;const fits=w=>{const n={};for(const c of w){n[c]=(n[c]||0)+1;if(n[c]>(have[c]||0))return false}return true};
+ const top=[],seen=new Set();for(const w of [...Object.keys(DICT),...(WORDS||[])]){if(seen.has(w)||!DICT[w]||!/^[a-z]{2,15}$/.test(w)||w.length>g.caught.length)continue;seen.add(w);if(fits(w))top.push({w,pts:wscore(w)})}
+ top.sort((a,b)=>b.pts-a.pts||a.w.localeCompare(b.w));const best=top.slice(0,3);if(!best.length)return '';const built=new Set(g.words.map(x=>x.w));
+ return `<div class="rbest"><h3>המילים הכי שוות שהיו אפשריות</h3>${best.map(x=>`<div class="rb"><button class="spk" data-say="${esc(x.w)}" aria-label="השמעה">🔊</button><b dir="ltr">${esc(x.w)}</b><span>${esc(DICT[x.w])}</span><i dir="ltr">${x.pts}${built.has(x.w)?' ✓':''}</i></div>`).join('')}</div>`}
 
 /* ---------- Word Search ---------- */
 function wsPool(p){const top=SANDBOX?LVS.length:Math.max(1,topOf(p)+1),set=new Set();for(const L of LVS){if(L.n>top)break;regWords(L.r,L.half).forEach(w=>set.add(w))}
