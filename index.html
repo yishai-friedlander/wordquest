@@ -640,7 +640,7 @@ function load(){
   if(old&&old.players){S=old;for(const p of Object.values(S.players)){p.stars={};p.passed={};p.at=0}S.runs=S.runs||[];S.events=S.events||[]}}
  for(const p of Object.values(S.players))normalize(p,S.events,S.runs)}
 function save(){if(P==='__preview')return;
- if(CLOUD){try{localStorage.setItem(CKEY,JSON.stringify({mute:S.mute,out:OUTS}))}catch(e){}if(P&&TOKEN)scheduleSync();return}
+ if(CLOUD){try{localStorage.setItem(CKEY,JSON.stringify({mute:S.mute,out:OUTS}))}catch(e){}if(P&&TOKEN){dirty=true;scheduleSync()}return}
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('הדפדפן הזה לא שומר נתונים, ההתקדמות תימחק ביציאה')}}}
 const hsh=s=>{let x=5381;for(const c of s)x=(x*33+c.charCodeAt(0))>>>0;return x.toString(36)};
 const me=()=>S.players[P];
@@ -655,13 +655,15 @@ let syncT=null,syncing=false,netWarned=false,lastSync=0,lastLook='';
 /* send progress to the server at most every 10 seconds while playing; right away at level end and on exit */
 function scheduleSync(){if(syncT)return;syncT=setTimeout(()=>{syncT=null;sync()},Math.max(1500,10000-(Date.now()-lastSync)))}
 function flushSync(){clearTimeout(syncT);syncT=null;return sync()}
-async function sync(keep){if(!CLOUD||!P||!TOKEN)return;if(syncing){scheduleSync();return}syncing=true;lastSync=Date.now();
+/* send the profile only when it changed on this device, so a device left open with old data does not overwrite newer progress from another device */
+let dirty=false;const outEmpty=id=>{const o=outOf(id);return !o.events.length&&!o.runs.length&&!Object.keys(o.pts).length};
+async function sync(keep){if(!CLOUD||!P||!TOKEN)return;if(syncing){scheduleSync();return}if(!dirty&&outEmpty(P))return;syncing=true;lastSync=Date.now();const wasDirty=dirty;dirty=false;
  const pid=P,o=outOf(pid),ev=o.events.slice(0,300),rn=o.runs.slice(0,100),pa={...o.pts},pl=S.players[pid],look=pl.char+'|'+(pl.hat||'');
  try{await api('save',{token:TOKEN,profile:profileOf(pl),events:ev,runs:rn,ptsAdd:pa,look:look!==lastLook?1:0,name:pl.name},keep);lastLook=look;
   o.events.splice(0,ev.length);o.runs.splice(0,rn.length);for(const d in pa){o.pts[d]-=pa[d];if(o.pts[d]<=0)delete o.pts[d]}
   netWarned=false;try{localStorage.setItem(CKEY,JSON.stringify({mute:S.mute,out:OUTS}))}catch(e){}
   if(o.events.length||o.runs.length)scheduleSync()}
- catch(e){if(!netWarned){netWarned=true;toast('אין חיבור לשרת. ההתקדמות נשמרת בטלפון ותישלח כשהחיבור יחזור')}clearTimeout(syncT);syncT=setTimeout(()=>{syncT=null;sync()},15000)}
+ catch(e){if(wasDirty)dirty=true;if(!netWarned){netWarned=true;toast('אין חיבור לשרת. ההתקדמות נשמרת בטלפון ותישלח כשהחיבור יחזור')}clearTimeout(syncT);syncT=setTimeout(()=>{syncT=null;sync()},15000)}
  finally{syncing=false}}
 /* the same player may also play on another device: when this tab comes back after a while, reload the profile from the server */
 let hiddenAt=0;
@@ -669,7 +671,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  else if(CLOUD&&P&&TOKEN&&P!=='__preview'&&hiddenAt&&Date.now()-hiddenAt>20000)refreshMe()});
 async function refreshMe(){const cur=document.querySelector('.scr.on'),sid=cur&&cur.id;if(!['s-map','s-shop','s-board','s-gm'].includes(sid)||R||G)return;const pid=P;
  try{const o=outOf(pid);if(o.events.length||o.runs.length||Object.keys(o.pts).length)await flushSync();const j=await api('me',{token:TOKEN});if(P!==pid||!j.player)return;
-  S.players[pid]=normalize(j.player);const p=me();lastLook=p.char+'|'+(p.hat||'');save();
+  S.players[pid]=normalize(j.player);const p=me();lastLook=p.char+'|'+(p.hat||'');save();dirty=false;
   const now=document.querySelector('.scr.on');if(now&&now.id==='s-map')showMap();else hud()}catch(e){}}
 function localMigration(name,pin){let L=null;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!L||!L.players)return null;
  const lp=Object.values(L.players).find(p=>!p.migrated&&p.name.toLowerCase()===name.toLowerCase()&&p.pin===hsh(p.id+':'+pin));if(!lp)return null;
@@ -788,7 +790,7 @@ $('#plist').addEventListener('click',e=>{if(e.target.id==='retry'){showLogin();r
 function openPin(pid){SFX.tap();const p=S.players[pid];if(!p)return;
  pinAsk({title:'שלום '+p.name+'!',sub:'הקלידו את הקוד הסודי',av:avSvg(p.char,p.hat),help:true,back:showLogin,done:async c=>{
   if(!CLOUD){if(hsh(p.id+':'+c)!==p.pin)return 'הקוד לא נכון, נסו שוב';enter(p.id);return true}
-  try{const j=await api('login',{name:p.name,pin:c});TOKEN=j.token;S.players[j.player.id]=normalize(j.player);enter(j.player.id);return true}catch(er){return errMsg(er)}}})}
+  try{const j=await api('login',{name:p.name,pin:c});TOKEN=j.token;dirty=false;S.players[j.player.id]=normalize(j.player);enter(j.player.id);return true}catch(er){return errMsg(er)}}})}
 let newChar='noa';
 $('#b-new').onclick=()=>{SFX.tap();$('#nname').value='';$('#nerr').textContent='';newChar='noa';drawChars();show('new');setTimeout(()=>$('#nname').focus(),50)};
 function drawChars(){$('#nchars').innerHTML=['noa','ido','tamar'].map(c=>`<button class="chbtn${c===newChar?' on':''}" data-c="${c}" aria-label="דמות">${avSvg(c)}</button>`).join('')}
@@ -801,7 +803,7 @@ $('#b-next').onclick=()=>{const n=$('#nname').value.trim().replace(/\s+/g,' ');
   pinAsk({title:'הקלידו שוב את הקוד',sub:'כדי לוודא שזוכרים',av:avSvg(newChar),back:()=>show('new'),done:async c2=>{
    if(c2!==c1)return 'הקודים לא תואמים, נסו שוב';
    if(CLOUD){const mig=localMigration(n,c1);
-    try{const j=await api('create',{name:n,pin:c1,char:newChar,init:mig?mig.init:undefined,initPts:mig?mig.pts:undefined});TOKEN=j.token;S.players[j.player.id]=normalize(j.player);
+    try{const j=await api('create',{name:n,pin:c1,char:newChar,init:mig?mig.init:undefined,initPts:mig?mig.pts:undefined});TOKEN=j.token;dirty=false;S.players[j.player.id]=normalize(j.player);
      if(mig){const o=outOf(j.player.id);o.events.push(...mig.events);o.runs.push(...mig.runs);markMigrated(mig)}
      enter(j.player.id);if(mig)setTimeout(()=>toast('ההתקדמות מהמכשיר הזה הועברה לחשבון!'),2800);return true}
     catch(er){if(er.code==='name_taken'){show('new');$('#nerr').textContent='השם הזה כבר תפוס, בחרו שם אחר';return true}return errMsg(er)}}
@@ -1168,7 +1170,7 @@ function drawBoard(){document.querySelectorAll('#b-tabs .tab').forEach(b=>b.clas
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const t=g.dataset.go;SFX.tap();
  if(t==='login')showLogin();else if(t==='map')showMap();else if(t==='shop'){drawShop();show('shop')}else if(t==='board')openBoard();else if(t==='duel')openDuelMenu();else if(t==='games')openGames()});
 let boardAt=0;
-async function openBoard(){show('board');drawBoard();if(!CLOUD||Date.now()-boardAt<60000&&Object.values(S.players).some(p=>p.pts&&p.id!==P))return;try{const j=await api('list'),m={},mine=me();boardAt=Date.now();for(const p of j.players)m[p.id]=p;if(mine)m[mine.id]=mine;S.players=m;drawBoard()}catch(e){}}
+async function openBoard(){show('board');drawBoard();if(!CLOUD||Date.now()-boardAt<60000&&Object.values(S.players).some(p=>p.pts&&p.id!==P))return;try{const j=await api('list'),m={},mine=me();boardAt=Date.now();for(const p of j.players)m[p.id]=p;if(mine){const sv=m[mine.id];if(sv&&!dirty&&outEmpty(mine.id)){if(sv.pts)mine.pts=sv.pts;if(sv.duel)mine.duel=sv.duel}m[mine.id]=mine}S.players=m;drawBoard()}catch(e){}}
 
 /* ================= PARENT AREA ================= */
 let parKid=null,parList={},parData=null;
