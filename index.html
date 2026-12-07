@@ -1057,6 +1057,38 @@ function beWhy(q){const a=(q.answer||'').toLowerCase(),R_={
  if((a==='was'||a==='were')&&past)return `המילה ${past} מראה שזה זמן עבר. `+R_;
  if((a==='am'||a==='is'||a==='are')&&now&&(q.opts||[]).some(o=>o==='was'||o==='were'))return `המילה ${now} מראה שזה זמן הווה. `+R_;
  return R_}
+/* one-line grammar tips for the other grammar fill-in sentences */
+const GTIP={
+ have:'משתמשים ב-have עם I, you, we, they, או עם כמה דברים.',
+ has:'משתמשים ב-has עם he, she, it, או עם אדם או דבר אחד (my brother, the octopus).',
+ do:'בשאלה משתמשים ב-do עם I, you, we, they.',
+ does:'בשאלה משתמשים ב-does עם he, she, it, או עם אדם או דבר אחד (the dolphin).',
+ in:'in פירושו בתוך.',on:'on פירושו על.',under:'under פירושו מתחת ל־.',
+ between:'between פירושו בין, כשיש שניים משני הצדדים (Dan and Noa).',
+ behind:'behind פירושו מאחורי. אם אי אפשר לראות משהו, הוא כנראה מאחורי משהו אחר.',
+ near:'near פירושו קרוב ל־.',
+ taller:'כשמשווים בין שניים מוסיפים er- בסוף המילה, ואחריה באה than: taller than = גבוה יותר מ־.',
+ bigger:'כשמשווים בין שניים מוסיפים er- בסוף המילה, ואחריה באה than: bigger than = גדול יותר מ־.',
+ biggest:'כשמדובר ב"הכי" מכולם מוסיפים est- בסוף המילה, ולפניה באה the: the biggest = הכי גדול.',
+ tallest:'כשמדובר ב"הכי" מכולם מוסיפים est- בסוף המילה, ולפניה באה the: the tallest = הכי גבוה.',
+ will:'will מציין זמן עתיד: משהו שיקרה אחר כך.',
+ must:'must פירושו חייבים: חוק, או משהו שאין בו ברירה.',
+ should:'should פירושו כדאי: זו עצה, לא חובה.',
+ because:'because פירושו כי. אחריו באה הסיבה.',
+ so:'so פירושו לכן. אחריו באה התוצאה.',
+ but:'but פירושו אבל. הוא מחבר בין שני דברים הפוכים.',
+ where:'where פירושו איפה, ושואלים בו על מקום.',
+ when:'when פירושו מתי, ושואלים בו על זמן.',
+ who:'who פירושו מי, ושואלים בו על אדם.',
+ why:'why פירושו למה, ושואלים בו על סיבה.',
+ how:'how פירושו איך, ושואלים בו על הדרך לעשות משהו.',
+ going:'going to עם פועל פירושו שמתכננים לעשות משהו בעתיד. אחרי are באה הצורה עם ing-.'};
+function gramWhy(q){const b=beWhy(q);if(b)return b;const a=(q.answer||'').toLowerCase();if(!GRAM.has(a))return '';
+ const s=' '+q.s.toLowerCase().replace(/[.,!?]/g,' ')+' ';
+ if(a==='will'){const t=(s.match(/ (tomorrow|next|soon|later) /)||[])[1];return (t?`המילה ${t} מראה שזה עתיד. `:'')+GTIP.will}
+ if(/^[a-z]+s$/.test(a)&&!GTIP[a]&&(q.opts||[]).includes(a.replace(/e?s$/,''))||['goes','brushes','eats','plays','wakes'].includes(a)){const base=(q.opts||[]).find(o=>o!==a&&a.startsWith(o))||a.replace(/e?s$/,'');
+  const ev=(s.match(/ (every \w+|twice a \w+|always) /)||[])[1];return `בהווה, עם he, she, it או אדם אחד, מוסיפים ${a.endsWith('es')&&!base.endsWith('e')?'es':'s'} לפועל: ${base} → ${a}.`+(ev?` המילים ${ev} מראות שזה קורה באופן קבוע.`:'')}
+ return GTIP[a]||''}
 function answer(ok,opt){if(R.answered)return;R.answered=true;const q=cur(),p=me();let shieldUsed=false,coins=0,pts=0;
  if(!q.retry){R.n++;if(ok)R.first++;else if(R.shN>0){R.shN--;shieldUsed=true;if(!R.shUsed){R.shUsed=true;p.inv[R.shT]=Math.max(0,(p.inv[R.shT]||0)-1)}}else R.mistakes++}
  if(ok){R.streak++;pts=q.retry?2:10;coins=q.retry?0:2;if(!q.retry&&R.streak>=3)coins++;if(!q.retry&&own('magnet'))coins++;if(own('clover'))pts=Math.round(pts*1.25);if(R.mult>1){pts*=R.mult;coins*=R.mult}SFX.ok();if(coins)setTimeout(SFX.coin,280);
@@ -1070,7 +1102,7 @@ function answer(ok,opt){if(R.answered)return;R.answered=true;const q=cur(),p=me(
  let sub=ok?'':'התשובה הנכונה: ';
  if(q.kind==='read')sub+=q.answer;else if(q.kind==='sent')sub+=q.s.replace('___',q.answer)+' · '+he;else if(q.kind==='order')sub+=q.full+' · '+q.he;else sub+=w+(he?' · '+he:'');
  if(shieldUsed)sub+=' (הטעות לא נספרת)';else if(!ok&&!q.retry&&q.kind!=='speak')sub+=' · נחזור עליה בסוף';
- $('#fb-s').textContent=sub;const why=q.kind==='sent'?beWhy(q):'';$('#fb-x').textContent=why?'💡 '+why:'';$('#fb-x').hidden=!why;
+ $('#fb-s').textContent=sub;const why=q.kind==='sent'?gramWhy(q):'';$('#fb-x').textContent=why?'💡 '+why:'';$('#fb-x').hidden=!why;
  if(coins)plus('+'+coins,$('#lv-coins'));
  if(q.kind!=='read')setTimeout(()=>say(q.kind==='sent'?q.s.replace('___',q.answer):q.kind==='order'?q.full:w),ok?450:650);
  tools()}
