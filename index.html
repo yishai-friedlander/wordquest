@@ -1355,10 +1355,12 @@ let WORDS=null,HEX=false,wordsP=null;const getTxt=f=>fetch(f).then(r=>{if(!r.ok)
 const loadWords=()=>wordsP||(wordsP=Promise.all([getTxt('words.txt').then(t=>{WORDS=new Set(t.split('\n'))}),getTxt('he.txt').then(t=>{for(const l of t.split('\n')){const i=l.indexOf('=');if(i>0){const w=l.slice(0,i);if(!DICT[w])DICT[w]=l.slice(i+1)}}HEX=true})]).catch(()=>{wordsP=null}));
 const isWord=w=>!!DICT[w]||!!(WORDS&&WORDS.has(w));
 /* Hebrew for a built word: the word itself, or the word it comes from (cats → cat, jumped → jump) */
-function heFor(w){if(DICT[w])return{base:w,he:DICT[w]};const c=[];const add=b=>{if(b&&b.length>1)c.push(b)};
+function wbases(w){const c=[];const add=b=>{if(b&&b.length>1&&!c.includes(b))c.push(b)};
  if(w.endsWith('ies'))add(w.slice(0,-3)+'y');if(w.endsWith('es'))add(w.slice(0,-2));if(w.endsWith('s'))add(w.slice(0,-1));
  for(const suf of ['ing','ed','er','est']){if(w.endsWith(suf)){const b=w.slice(0,-suf.length);add(b);add(b+'e');if(b.length>2&&b.at(-1)===b.at(-2))add(b.slice(0,-1));if(b.endsWith('i'))add(b.slice(0,-1)+'y')}}
- if(w.endsWith('ly'))add(w.slice(0,-2));for(const b of c)if(DICT[b])return{base:b,he:DICT[b]};return null}
+ if(w.endsWith('ily'))add(w.slice(0,-3)+'y');if(w.endsWith('ly'))add(w.slice(0,-2));return c}
+/* Hebrew for a built word: the word itself, or the word it comes from (cats → cat, diggers → digger → dig) */
+function heFor(w,depth=0){if(DICT[w])return{base:w,he:DICT[w]};if(depth>1)return null;for(const b of wbases(w))if(DICT[b])return{base:b,he:DICT[b]};for(const b of wbases(w)){const r=heFor(b,depth+1);if(r)return r}return null}
 const LVAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
 let G=null;
 const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+pad(t%60)};
