@@ -663,7 +663,14 @@ async function sync(keep){if(!CLOUD||!P||!TOKEN)return;if(syncing){scheduleSync(
   if(o.events.length||o.runs.length)scheduleSync()}
  catch(e){if(!netWarned){netWarned=true;toast('אין חיבור לשרת. ההתקדמות נשמרת בטלפון ותישלח כשהחיבור יחזור')}clearTimeout(syncT);syncT=setTimeout(()=>{syncT=null;sync()},15000)}
  finally{syncing=false}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLOUD&&P)sync(true)});
+/* the same player may also play on another device: when this tab comes back after a while, reload the profile from the server */
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();if(CLOUD&&P)sync(true)}
+ else if(CLOUD&&P&&TOKEN&&P!=='__preview'&&hiddenAt&&Date.now()-hiddenAt>20000)refreshMe()});
+async function refreshMe(){const cur=document.querySelector('.scr.on'),sid=cur&&cur.id;if(!['s-map','s-shop','s-board','s-gm'].includes(sid)||R||G)return;const pid=P;
+ try{const o=outOf(pid);if(o.events.length||o.runs.length||Object.keys(o.pts).length)await flushSync();const j=await api('me',{token:TOKEN});if(P!==pid||!j.player)return;
+  S.players[pid]=normalize(j.player);const p=me();lastLook=p.char+'|'+(p.hat||'');save();
+  const now=document.querySelector('.scr.on');if(now&&now.id==='s-map')showMap();else hud()}catch(e){}}
 function localMigration(name,pin){let L=null;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!L||!L.players)return null;
  const lp=Object.values(L.players).find(p=>!p.migrated&&p.name.toLowerCase()===name.toLowerCase()&&p.pin===hsh(p.id+':'+pin));if(!lp)return null;
  normalize(lp,L.events||[],L.runs||[]);
