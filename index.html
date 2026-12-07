@@ -200,7 +200,7 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
 .kbd summary{font-weight:600;cursor:pointer;min-height:32px}.kbd .row{flex-wrap:nowrap;margin-top:8px}.kbd input{font-size:20px}
 .fb{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;padding:16px 18px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;border-top:4px solid var(--ink);animation:up .22s;z-index:5}
 .fb[hidden]{display:none}.fb.ok{background:#b9f5c4}.fb.no{background:#ffe1a8}
-.fb div{flex:1}.fb b{font-size:23px;display:block}.fb span{font-size:17px}
+.fb div{flex:1}.fb b{font-size:23px;display:block}.fb span{font-size:17px}#fb-x{display:block;margin-top:6px;font-size:15px;line-height:1.35;background:rgba(255,255,255,.55);border-radius:10px;padding:5px 9px}
 .heb{color:#fff;font-weight:600;font-size:19px;background:rgba(42,27,61,.32);border-radius:12px;padding:4px 14px;text-align:center}
 .line{min-height:64px;width:100%;max-width:440px;background:rgba(255,255,255,.22);border:3px dashed #fff;border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;direction:ltr}
 .chip,.wt{font-size:21px;font-weight:700;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;min-height:44px;box-shadow:0 4px 0 var(--ink)}
@@ -221,7 +221,7 @@ input{font:inherit;font-size:20px;width:100%;border:3px solid var(--ink);border-
   <div class="boss" id="boss" hidden><div class="bface" id="bface">🐲</div><div style="flex:1"><div class="hp"><i id="hp"></i></div><small id="hp-t"></small></div></div>
   <div class="tools"><button class="tool" id="t-hint">🪄 רמז ×<b id="n-hint">0</b></button><button class="tool" id="t-dbl">⚡ כפול</button><button class="tool" id="t-tri" hidden>🔥 משולש</button><span class="tool" id="t-shield">🛡️ מגן</span><span class="streak" id="streak"></span></div>
   <main class="q" id="q"></main>
-  <div class="fb" id="fb" hidden><div><b id="fb-t"></b><span id="fb-s"></span></div><button class="btn" id="fb-go">המשך</button></div>
+  <div class="fb" id="fb" hidden><div><b id="fb-t"></b><span id="fb-s"></span><span id="fb-x" hidden></span></div><button class="btn" id="fb-go">המשך</button></div>
 </section>
 
 <!-- RESULT -->
@@ -1045,6 +1045,18 @@ $('#t-hint').onclick=()=>{const p=me(),q=cur();if(!(p.inv.hint>0)||R.answered||q
 function logEv(q,ok,pt){if(R.preview)return;const e={p:P,t:Date.now(),l:R.L.id,k:q.skill,w:q.word,c:ok?1:0,r:q.retry?1:0,pt};S.events.push(e);bump(me(),e);
  if(CLOUD){const o=outOf(P),{p,...x}=e;o.events.push(x);if(pt){const d=dayKey(e.t);o.pts[d]=(o.pts[d]||0)+pt}}}
 const PRAISE=['מעולה!','כל הכבוד!','בול!','יש!','מושלם!','איזה יופי!','וואו!'];
+/* a one-line grammar tip for fill-in sentences whose answer is a form of "to be" */
+function beWhy(q){const a=(q.answer||'').toLowerCase(),R_={
+  am:'משתמשים ב-am רק עם I (אני), בזמן הווה.',
+  is:'משתמשים ב-is בזמן הווה עבור גוף יחיד: he, she, it, או דבר אחד (the cat).',
+  are:'משתמשים ב-are בזמן הווה עבור רבים (we, they, the cows) ועבור you.',
+  was:'משתמשים ב-was בזמן עבר עבור I ועבור גוף יחיד: he, she, it, או דבר אחד.',
+  were:'משתמשים ב-were בזמן עבר עבור רבים (we, they, the cows) ועבור you.'}[a];if(!R_)return '';
+ if(/^there ___/i.test(q.s)&&(a==='is'||a==='are'||a==='was'||a==='were'))return {is:'אחרי There משתמשים ב-is כשיש דבר אחד (a park).',are:'אחרי There משתמשים ב-are כשיש כמה דברים (many cars).',was:'אחרי There משתמשים ב-was כשהיה דבר אחד (בעבר).',were:'אחרי There משתמשים ב-were כשהיו כמה דברים (בעבר).'}[a];
+ const s=' '+q.s.toLowerCase().replace(/[.,!?]/g,' ')+' ',past=(s.match(/ (yesterday|last|ago) /)||[])[1],now=(s.match(/ (now|today|every) /)||[])[1];
+ if((a==='was'||a==='were')&&past)return `המילה ${past} מראה שזה זמן עבר. `+R_;
+ if((a==='am'||a==='is'||a==='are')&&now&&(q.opts||[]).some(o=>o==='was'||o==='were'))return `המילה ${now} מראה שזה זמן הווה. `+R_;
+ return R_}
 function answer(ok,opt){if(R.answered)return;R.answered=true;const q=cur(),p=me();let shieldUsed=false,coins=0,pts=0;
  if(!q.retry){R.n++;if(ok)R.first++;else if(R.shN>0){R.shN--;shieldUsed=true;if(!R.shUsed){R.shUsed=true;p.inv[R.shT]=Math.max(0,(p.inv[R.shT]||0)-1)}}else R.mistakes++}
  if(ok){R.streak++;pts=q.retry?2:10;coins=q.retry?0:2;if(!q.retry&&R.streak>=3)coins++;if(!q.retry&&own('magnet'))coins++;if(own('clover'))pts=Math.round(pts*1.25);if(R.mult>1){pts*=R.mult;coins*=R.mult}SFX.ok();if(coins)setTimeout(SFX.coin,280);
@@ -1058,7 +1070,7 @@ function answer(ok,opt){if(R.answered)return;R.answered=true;const q=cur(),p=me(
  let sub=ok?'':'התשובה הנכונה: ';
  if(q.kind==='read')sub+=q.answer;else if(q.kind==='sent')sub+=q.s.replace('___',q.answer)+' · '+he;else if(q.kind==='order')sub+=q.full+' · '+q.he;else sub+=w+(he?' · '+he:'');
  if(shieldUsed)sub+=' (הטעות לא נספרת)';else if(!ok&&!q.retry&&q.kind!=='speak')sub+=' · נחזור עליה בסוף';
- $('#fb-s').textContent=sub;
+ $('#fb-s').textContent=sub;const why=q.kind==='sent'?beWhy(q):'';$('#fb-x').textContent=why?'💡 '+why:'';$('#fb-x').hidden=!why;
  if(coins)plus('+'+coins,$('#lv-coins'));
  if(q.kind!=='read')setTimeout(()=>say(q.kind==='sent'?q.s.replace('___',q.answer):q.kind==='order'?q.full:w),ok?450:650);
  tools()}
@@ -1147,7 +1159,7 @@ $('#shop-grid').addEventListener('click',e=>{const p=me(),b=e.target.closest('bu
 function equip(s){const p=me();if(s.cat==='char')p.char=s.id;if(s.cat==='hat')p.hat=s.id;if(s.cat==='pet')p.pet=s.id}
 
 /* ================= LEADERBOARD ================= */
-const PER=[['day','היום'],['week','השבוע'],['month','החודש'],['all','כל הזמנים'],['champ','🏆 אלופים']];let per='week',bTick=null;
+const PER=[['day','היום'],['week','השבוע'],['month','החודש'],['all','כל הזמנים'],['champ','🏆 אלופים']];let per='day',bTick=null;
 function pStart(k){if(k==='all')return 0;const d=new Date();d.setHours(0,0,0,0);if(k==='week')d.setDate(d.getDate()-d.getDay());if(k==='month')d.setDate(1);return d.getTime()}
 $('#b-tabs').innerHTML=PER.map(([k,t])=>`<button class="tab" data-per="${k}">${t}</button>`).join('');
 $('#b-tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;per=b.dataset.per;SFX.tap();drawBoard()});
