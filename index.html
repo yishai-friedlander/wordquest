@@ -389,11 +389,11 @@ textarea{width:100%;height:120px;font:13px/1.3 monospace;direction:ltr}
 <section class="scr" id="s-gm">
   <div class="bar"><button class="btn w sm" data-go="map">למפה</button><h2>🎮 משחקונים</h2></div>
   <div class="gcard"><div class="gic">🔤</div><div><h3>גשם אותיות</h3><p>תופסים אותיות שנופלות במשך חצי דקה, בונים מהן מילים ומתרגמים אותן</p><small id="gm-rain"></small></div><div class="gbtns"><button class="btn g" data-game="rain">משחקים!</button><button class="btn b sm" id="b-rrec">🏆 שיאים</button></div></div>
-  <div class="gcard"><div class="gic">🔎</div><div><h3>תפזורת</h3><p>מוצאים בתוך הלוח מילים שכבר פגשתם בשלבים</p><small id="gm-ws"></small></div><button class="btn g" data-game="ws">משחקים!</button></div>
+  <div class="gcard"><div class="gic">🔎</div><div><h3>תפזורת</h3><p>מוצאים בתוך הלוח מילים שכבר פגשתם בשלבים</p><small id="gm-ws"></small></div><div class="gbtns"><button class="btn g" data-game="ws">משחקים!</button><button class="btn b sm" id="b-wrec">🏆 שיאים</button></div></div>
   <p class="note" id="gm-note"></p>
 </section>
 <section class="scr" id="s-rrec">
-  <div class="bar"><button class="btn w sm" id="rrec-back">חזרה</button><h2>🏆 שיאי גשם אותיות</h2></div>
+  <div class="bar"><button class="btn w sm" id="rrec-back">חזרה</button><h2 id="rrec-t">🏆 שיאים</h2></div>
   <div id="rrec-body"></div>
 </section>
 <section class="scr" id="s-rain">
@@ -1431,11 +1431,14 @@ function stopGame(){if(G){clearInterval(G.timer);cancelAnimationFrame(G.raf);if(
 function gameQuit(){ask('לצאת מהמשחק? התוצאה לא תישמר.',[{t:'להמשיך',c:'g'},{t:'לצאת',c:'w',f:()=>{stopGame();openGames()}}])}
 $('#rain-x').onclick=gameQuit;$('#ws-x').onclick=gameQuit;
 function gameReward(kind,score,extra){let r={coins:0,pts:0,best:false,left:0};
+ if(kind==='ws'&&!SANDBOX&&G){const p=me();p.mg=p.mg||{};const g=(p.mg.ws=p.mg.ws||{best:0,day:'',n:0,plays:0}),t=Date.now();
+  const sc=(g.sc||(g.best?[{s:g.best,t:0}]:[])).slice();if(score>0)sc.push({s:score,t});sc.sort((a,b)=>b.s-a.s||a.t-b.t);g.sc=sc.slice(0,5);
+  if(G.secs){const tm=(g.tm||[]).slice();tm.push({s:G.secs,t});tm.sort((a,b)=>a.s-b.s||a.t-b.t);g.tm=tm.slice(0,5)}}
  if(kind==='rain'&&!SANDBOX&&G){const p=me();p.mg=p.mg||{};const g=(p.mg.rain=p.mg.rain||{best:0,day:'',n:0,plays:0}),t=Date.now();
   const top=(g.top||[]).slice();for(const x of G.words){const v=wscore(x.w);if(!top.some(y=>y.w===x.w))top.push({w:x.w,p:v,t})}top.sort((a,b)=>b.p-a.p||a.t-b.t);g.top=top.slice(0,10);
   const sc=(g.sc||(g.best?[{s:g.best,t:0}]:[])).slice();if(score>0)sc.push({s:score,t});sc.sort((a,b)=>b.s-a.s||a.t-b.t);g.sc=sc.slice(0,5)}
  if(!SANDBOX){const p=me();p.mg=p.mg||{};const g=(p.mg[kind]=p.mg[kind]||{best:0,day:'',n:0,plays:0}),today=dayKey();if(g.day!==today){g.day=today;g.n=0}g.n++;g.plays++;
-  r.best=score>g.best&&score>0;if(r.best)g.best=score;r.coins=Math.max(1,Math.round(score/10));r.pts=kind==='rain'?score:Math.round(score/10);p.coins+=r.coins;
+  r.best=score>g.best&&score>0;if(r.best)g.best=score;r.coins=Math.max(1,Math.round(score/10));r.pts=score;p.coins+=r.coins;
   if(r.pts){addDay(p,Date.now(),r.pts);if(CLOUD){const o=outOf(P),d=dayKey();o.pts[d]=(o.pts[d]||0)+r.pts}}
   if(extra)extra.forEach((x,i)=>{const e={p:P,t:Date.now()+i,l:'game',k:'en2he',w:x.w,c:x.c?1:0,r:0,pt:0};S.events.push(e);bump(p,e);if(CLOUD){const{p:_,...y}=e;outOf(P).events.push(y)}});
   save();if(CLOUD)flushSync()}
@@ -1541,23 +1544,28 @@ function wsMark(){const g=G;document.querySelectorAll('#wsg b').forEach(b=>{b.cl
  if(g.sel)g.sel.cells.forEach(([r,c])=>{const b=document.querySelector(`#wsg b[data-r="${r}"][data-c="${c}"]`);if(b){b.classList.add('sel');b.style.background=''}})}
 function wsList(){const g=G;$('#wsl').innerHTML=g.words.map(x=>`<li class="${g.found.has(x.w)?'done':''}">${esc(x.w)} <small>${esc(heOf(x.w))}</small></li>`).join('');$('#ws-sc').textContent=g.score;wsMark()}
 $('#ws-body').addEventListener('click',e=>{if(e.target.id==='ws-done'&&G&&G.kind==='ws')wsFinish()});
-function wsFinish(){const g=G;if(!g||g.kind!=='ws'||g.done)return;g.done=true;clearInterval(g.timer);const left=Math.max(0,Math.round((g.end-Date.now())/1000)),all=g.found.size===g.words.length,bonus=all?left:0;
+function wsFinish(){const g=G;if(!g||g.kind!=='ws'||g.done)return;g.done=true;clearInterval(g.timer);const left=Math.max(0,Math.round((g.end-Date.now())/1000)),all=g.found.size===g.words.length,bonus=all?left:0;g.secs=all?Math.max(1,180-left):0;
  const rows=[['מילים שנמצאו',`<span dir="rtl">${g.found.size} מתוך ${g.words.length}</span>`],['נקודות על מילים',g.score]];if(all)rows.push(['בונוס זמן (מצאתם הכול!)',bonus]);
  $('#ws-time').textContent='';gameResults($('#ws-body'),'ws',rows,g.score+bonus,startWS)}
 
 /* letter-rain records: the 10 most valuable words ever built and the 10 best single-game scores, across all players */
-$('#b-rrec').onclick=async()=>{SFX.tap();show('rrec');const box=$('#rrec-body');box.innerHTML='<div class="card pad rrec"><p class="muted">טוענים…</p></div>';
- let ps=Object.values(S.players);if(CLOUD){try{const j=await api('list');ps=j.players;const m=me();if(m&&m.id!=='__preview')ps=ps.map(p=>p.id===m.id?{...p,rain:m.mg&&m.mg.rain}:p)}catch(e){box.innerHTML=`<div class="card pad rrec"><p>${esc(errMsg(e))}</p></div>`;return}}
- else ps=ps.map(p=>({...p,rain:p.mg&&p.mg.rain}));
- ps=ps.filter(p=>p.id!=='__preview'&&p.rain);const words=[],scores=[];
- for(const p of ps){for(const x of p.rain.top||[])words.push({...x,id:p.id,name:p.name});for(const x of p.rain.sc||(p.rain.best?[{s:p.rain.best,t:0}]:[]))scores.push({...x,id:p.id,name:p.name})}
- words.sort((a,b)=>b.p-a.p||(a.t||0)-(b.t||0));scores.sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
- const rk=i=>['🥇','🥈','🥉'][i]||i+1,mine=x=>x.id===P?' class="mine"':'';
- const wl=words.slice(0,10).map((x,i)=>{const h=heFor(x.w);return `<li${mine(x)}><span class="rk">${rk(i)}</span><span><span class="wd" dir="ltr">${esc(x.w)}</span>${h?`<br><span class="he">${esc(h.base===x.w?h.he:h.he+' ('+h.base+')')}</span>`:''}</span><span class="who">${esc(x.name)}</span><span class="v">${x.p}</span></li>`}).join('');
+async function openRec(kind){SFX.tap();$('#rrec-t').textContent=kind==='rain'?'🏆 שיאי גשם אותיות':'🏆 שיאי תפזורת';show('rrec');const box=$('#rrec-body');box.innerHTML='<div class="card pad rrec"><p class="muted">טוענים…</p></div>';
+ let ps=Object.values(S.players).map(p=>({...p,rain:p.mg&&p.mg.rain,ws:p.mg&&p.mg.ws}));
+ if(CLOUD){try{const j=await api('list');const m=me();ps=j.players.map(p=>m&&p.id===m.id&&m.id!=='__preview'?{...p,rain:m.mg&&m.mg.rain,ws:m.mg&&m.mg.ws}:p)}catch(e){box.innerHTML=`<div class="card pad rrec"><p>${esc(errMsg(e))}</p></div>`;return}}
+ ps=ps.filter(p=>p.id!=='__preview'&&p[kind]);const rk=i=>['🥇','🥈','🥉'][i]||i+1,mine=x=>x.id===P?' class="mine"':'';
+ const gather=f=>{const out=[];for(const p of ps)for(const x of f(p[kind])||[])out.push({...x,id:p.id,name:p.name});return out};
+ const scores=gather(r=>r.sc||(r.best?[{s:r.best,t:0}]:[])).sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
  const sl=scores.slice(0,10).map((x,i)=>`<li${mine(x)}><span class="rk">${rk(i)}</span><span class="who">${esc(x.name)}</span><span class="v">★ ${x.s}</span></li>`).join('');
- box.innerHTML=`<div class="card pad rrec"><h3>🔤 10 המילים הכי שוות</h3>${wl?`<ol>${wl}</ol>`:'<p class="muted">עוד אין מילים. שחקו גשם אותיות!</p>'}</div>
- <div class="card pad rrec"><h3>⭐ שיאי נקודות במשחק אחד</h3>${sl?`<ol>${sl}</ol>`:'<p class="muted">עוד אין שיאים.</p>'}</div>
- <p class="note">המילים נספרות לפי הניקוד שלהן בבנייה (ערכי האותיות כפול אורך המילה). שיאים ממשחקים שנשחקו לפני היום נכנסים רק כשיא האישי של כל שחקן.</p>`};
+ const scoreBox=`<div class="card pad rrec"><h3>⭐ שיאי נקודות במשחק אחד</h3>${sl?`<ol>${sl}</ol>`:'<p class="muted">עוד אין שיאים.</p>'}</div>`;
+ if(kind==='rain'){const words=gather(r=>r.top).sort((a,b)=>b.p-a.p||(a.t||0)-(b.t||0));
+  const wl=words.slice(0,10).map((x,i)=>{const h=heFor(x.w);return `<li${mine(x)}><span class="rk">${rk(i)}</span><span><span class="wd" dir="ltr">${esc(x.w)}</span>${h?`<br><span class="he">${esc(h.base===x.w?h.he:h.he+' ('+h.base+')')}</span>`:''}</span><span class="who">${esc(x.name)}</span><span class="v">${x.p}</span></li>`}).join('');
+  box.innerHTML=`<div class="card pad rrec"><h3>🔤 10 המילים הכי שוות</h3>${wl?`<ol>${wl}</ol>`:'<p class="muted">עוד אין מילים. שחקו גשם אותיות!</p>'}</div>${scoreBox}
+  <p class="note">המילים נספרות לפי הניקוד שלהן בבנייה (ערכי האותיות כפול אורך המילה). שיאים ממשחקים קודמים נכנסים רק כשיא האישי של כל שחקן.</p>`}
+ else{const times=gather(r=>r.tm).sort((a,b)=>a.s-b.s||(a.t||0)-(b.t||0));
+  const tl=times.slice(0,10).map((x,i)=>`<li${mine(x)}><span class="rk">${rk(i)}</span><span class="who">${esc(x.name)}</span><span class="v">⏱ ${fmtT(x.s*1000)}</span></li>`).join('');
+  box.innerHTML=`<div class="card pad rrec"><h3>⏱ הזמנים הכי קצרים</h3>${tl?`<ol>${tl}</ol>`:'<p class="muted">עוד אין. כאן יופיע מי שמצא את כל המילים הכי מהר.</p>'}</div>${scoreBox}
+  <p class="note">זמן נספר רק כשמוצאים את כל המילים בלוח. שיאי נקודות ממשחקים קודמים נכנסים רק כשיא האישי של כל שחקן.</p>`}}
+$('#b-rrec').onclick=()=>openRec('rain');$('#b-wrec').onclick=()=>openRec('ws');
 $('#rrec-back').onclick=()=>{SFX.tap();openGames()};
 /* ================= DEMO MAP (parents) ================= */
 let SANDBOX=false;
