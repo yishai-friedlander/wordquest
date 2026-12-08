@@ -401,7 +401,7 @@ textarea{width:100%;height:120px;font:13px/1.3 monospace;direction:ltr}
   <div id="rain-body"></div>
 </section>
 <section class="scr" id="s-ws">
-  <div class="gtop"><button class="x" id="ws-x" aria-label="יציאה">✕</button><h2>תפזורת</h2><span class="pill" id="ws-time">2:00</span><span class="pill pts" id="ws-sc">0</span></div>
+  <div class="gtop"><button class="x" id="ws-x" aria-label="יציאה">✕</button><h2>תפזורת</h2><span class="pill" id="ws-time">3:00</span><span class="pill pts" id="ws-sc">0</span></div>
   <div id="ws-body"></div>
 </section>
 
@@ -1523,7 +1523,7 @@ function wsGrid(words,N){for(let attempt=0;attempt<40;attempt++){const g=Array.f
  return null}
 const WCOL=['#ff5a7a','#7b5cff','#2fb866','#ff9f1c','#2fb8c8','#e5383b','#9b5de5','#00a884','#f15bb5','#3a86ff'];
 function startWS(){stopGame();const p=me(),N=10,words=wsPick(p,8),grid=wsGrid(words,N);if(!grid){toast('לא הצלחנו ליצור לוח, נסו שוב');return}
- G={kind:'ws',N,g:grid.g,words:grid.placed,found:new Set(),end:Date.now()+120000,sel:null,score:0};
+ G={kind:'ws',N,g:grid.g,words:grid.placed,found:new Set(),end:Date.now()+180000,sel:null,score:0};
  $('#ws-sc').textContent='0';
  $('#ws-body').innerHTML=`<p class="note" style="margin:0 0 6px">גוררים את האצבע על המילה, מהאות הראשונה עד האחרונה</p><div class="wsw"><div class="wsg" id="wsg">${grid.g.map((row,r)=>row.map((c,ci)=>`<b data-r="${r}" data-c="${ci}">${c}</b>`).join('')).join('')}</div>
  <ul class="wslist" id="wsl"></ul></div><div class="row" style="margin-top:10px"><button class="btn sm" id="ws-done">סיום</button></div>`;
