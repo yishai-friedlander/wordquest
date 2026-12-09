@@ -357,7 +357,7 @@ textarea{width:100%;height:120px;font:13px/1.3 monospace;direction:ltr}
 <!-- MINI GAMES -->
 <style>
 #s-gm,#s-rain,#s-ws,#s-rrec{background:linear-gradient(#5fd3c4,#3b8ff0)}.gbtns{display:flex;flex-direction:column;gap:8px;align-items:stretch}
-.rrec{margin:10px 14px}.rrec h3{margin:0 0 8px}.rrec ol{list-style:none;margin:0;padding:0}.rrec li{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid #eee4f7}.rrec li:last-child{border:0}
+#b-list li.empty{justify-content:center;color:var(--muted);font-weight:600}.rrec{margin:10px 14px}.rrec h3{margin:0 0 8px}.rrec ol{list-style:none;margin:0;padding:0}.rrec li{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid #eee4f7}.rrec li:last-child{border:0}
 .rrec .rk{width:30px;text-align:center;font-weight:700}.rrec .wd{font-weight:700;font-size:19px}.rrec .he{color:var(--muted);font-size:14px}.rrec .who{flex:1;color:var(--muted)}.rrec .v{font-weight:700;direction:ltr}.rrec li.mine{background:#fff6cf;border-radius:10px}
 .gcard{display:flex;align-items:center;gap:12px;background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 rgba(42,27,61,.4);margin:12px 14px;padding:14px}
 .gcard .gic{font-size:46px}.gcard div{flex:1}.gcard h3{margin:0}.gcard p{margin:2px 0;font-size:15px;color:var(--muted)}.gcard small{color:var(--purple);font-weight:700}
@@ -1215,8 +1215,8 @@ function drawBoard(){document.querySelectorAll('#b-tabs .tab').forEach(b=>b.clas
  const ch=per==='champ';$('#b-list').hidden=ch;$('#b-note').hidden=ch;$('#b-champ').hidden=!ch;
  if(!bTick)bTick=setInterval(tickBoard,1000);tickBoard();
  if(ch){drawChamps();return}const from=pStart(per);
- const rows=Object.values(S.players).filter(p=>p.id!=='__preview').map(p=>({p,s:totalPts(p,from)})).sort((a,b)=>b.s-a.s);
- $('#b-list').innerHTML=rows.map((r,i)=>`<li class="${r.p.id===P?'mine':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>${avSvg(r.p.char,r.p.hat)}<span class="nm">${esc(r.p.name)}</span><span class="sc">★ ${r.s}</span></li>`).join('')}
+ const rows=Object.values(S.players).filter(p=>p.id!=='__preview').map(p=>({p,s:totalPts(p,from)})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s);
+ $('#b-list').innerHTML=rows.length?'':`<li class="empty">${per==='day'?'עוד אין נקודות היום. מי יהיה הראשון?':'עוד אין נקודות בתקופה הזאת.'}</li>`;if(rows.length)$('#b-list').innerHTML=rows.map((r,i)=>`<li class="${r.p.id===P?'mine':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>${avSvg(r.p.char,r.p.hat)}<span class="nm">${esc(r.p.name)}</span><span class="sc">★ ${r.s}</span></li>`).join('')}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const t=g.dataset.go;SFX.tap();
  if(t==='login')showLogin();else if(t==='map')showMap();else if(t==='shop'){drawShop();show('shop')}else if(t==='board')openBoard();else if(t==='duel')openDuelMenu();else if(t==='games')openGames()});
 let boardAt=0;
