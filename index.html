@@ -660,7 +660,7 @@ const profileOf=p=>Object.fromEntries(PFIELDS.map(f=>[f,p[f]]));
 function addDay(p,t,v){if(!v)return;const d=dayKey(t);p.pts[d]=(p.pts[d]||0)+v}
 function bump(p,e){const w=p.ws[e.w]=p.ws[e.w]||[0,0];w[0]++;w[1]+=e.c;const s=p.ss[e.k]=p.ss[e.k]||[0,0];s[0]++;s[1]+=e.c;addDay(p,e.t,e.pt)}
 function normalize(p,evs,runs){if(!p.ws||!p.ss||!p.pts){p.ws={};p.ss={};p.pts={};for(const e of evs||[])if(e.p===p.id)bump(p,e);for(const r of runs||[])if(r.p===p.id)addDay(p,r.t,r.pt)}
- p.tm=p.tm||{};p.mg=p.mg||{};p.duel=p.duel||{w:0,n:0,ids:[]};p.inv=p.inv||{hint:0,shield:0};p.owned=p.owned||['noa','ido','tamar'];p.stars=p.stars||{};p.passed=p.passed||{};if(typeof p.at!=='number')p.at=0;if(typeof p.coins!=='number')p.coins=0;return p}
+ p.tm=p.tm||{};p.mg=p.mg||{};tfFix(p.mg);p.duel=p.duel||{w:0,n:0,ids:[]};p.inv=p.inv||{hint:0,shield:0};p.owned=p.owned||['noa','ido','tamar'];p.stars=p.stars||{};p.passed=p.passed||{};if(typeof p.at!=='number')p.at=0;if(typeof p.coins!=='number')p.coins=0;return p}
 function load(){
  if(CLOUD){let c=null;try{c=JSON.parse(localStorage.getItem(CKEY))}catch(e){}S={players:{},events:[],runs:[],mute:!!(c&&c.mute)};OUTS=(c&&c.out)||{};return}
  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -1448,7 +1448,7 @@ function heFor(w,depth=0){if(DICT[w])return{base:w,he:DICT[w]};if(depth>1)return
 const LVAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
 let G=null;
 const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+pad(t%60)};
-function openGames(){loadWords();stopGame();const p=me(),mg=p.mg||{},line=k=>{const g=mg[k];return g&&g.best?'השיא שלך: '+g.best+' נקודות':'עוד לא שיחקת'};
+function openGames(){loadWords();stopGame();const p=me();tfFix(p.mg);const mg=p.mg||{},line=k=>{const g=mg[k];return g&&g.best?'השיא שלך: '+g.best+' נקודות':'עוד לא שיחקת'};
  for(const k of ['rain','ws','bal','tf'])$('#gm-'+k).textContent=SANDBOX?'':line(k);
  const left=gamesLeft(p);document.querySelectorAll('#s-gm .gcard').forEach(c=>c.classList.toggle('lock',left>0));const lk=$('#gm-lockmsg');if(lk)lk.remove();
  if(left>0)$('#s-gm .bar').insertAdjacentHTML('afterend',`<div class="gm-lock" id="gm-lockmsg">🔒 המשחקונים נפתחים אחרי שעוברים 5 שלבים ביום. היום נשארו לך עוד ${left===1?'שלב אחד':left+' שלבים'}.<br><small>אפשר לעבור שלבים חדשים או לשחק שוב בשלבים שכבר עברתם. השיאים פתוחים תמיד.</small></div>`);
@@ -1588,7 +1588,7 @@ async function openRec(kind){SFX.tap();$('#rrec-t').textContent='🏆 שיאי '
  if(CLOUD){try{const j=await api('list');const m=me();ps=j.players.map(p=>m&&p.id===m.id&&m.id!=='__preview'?{...p,rain:m.mg&&m.mg.rain,ws:m.mg&&m.mg.ws,bal:m.mg&&m.mg.bal,tf:m.mg&&m.mg.tf}:p)}catch(e){box.innerHTML=`<div class="card pad rrec"><p>${esc(errMsg(e))}</p></div>`;return}}
  ps=ps.filter(p=>p.id!=='__preview'&&p[kind]);const rk=i=>['🥇','🥈','🥉'][i]||i+1,mine=x=>x.id===P?' class="mine"':'';
  const gather=f=>{const out=[];for(const p of ps)for(const x of f(p[kind])||[])out.push({...x,id:p.id,name:p.name});return out};
- const scores=gather(r=>r.sc||(r.best?[{s:r.best,t:0}]:[])).sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
+ const scores=gather(r=>(r.sc||(r.best?[{s:r.best,t:0}]:[])).filter(x=>kind!=='tf'||x.t>=TF_CUT)).sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
  const sl=scores.slice(0,10).map((x,i)=>`<li${mine(x)}><span class="rk">${rk(i)}</span><span class="who">${esc(x.name)}</span><span class="v">★ ${x.s}</span></li>`).join('');
  const scoreBox=`<div class="card pad rrec"><h3>⭐ שיאי נקודות במשחק אחד</h3>${sl?`<ol>${sl}</ol>`:'<p class="muted">עוד אין שיאים.</p>'}</div>`;
  if(kind==='rain'){const words=gather(r=>r.top).sort((a,b)=>b.p-a.p||(a.t||0)-(b.t||0));
@@ -1606,6 +1606,9 @@ $('#b-rrec').onclick=()=>openRec('rain');$('#b-wrec').onclick=()=>openRec('ws');
 $('#rrec-back').onclick=()=>{SFX.tap();openGames()};
 /* ================= BALLOONS & TRUE/FALSE ================= */
 /* a word is worth more the further its world is on the map: worlds 1-3 = 10 points, every 3 worlds add 2, at most 20 */
+/* true-or-false points were halved on 11.12.2026: older scores are dropped from its records (streaks stay) */
+const TF_CUT=Date.UTC(2026,11,11,8,10);
+function tfFix(mg){const g=mg&&mg.tf;if(!g||g.v2)return;g.sc=(g.sc||[]).filter(x=>x.t>=TF_CUT);g.best=g.sc.reduce((m,x)=>Math.max(m,x.s),0);g.v2=1}
 const wval=w=>Math.min(20,10+2*Math.floor(((W[w]&&W[w].r)||0)/3));
 function gamePool(p,needPic){const acc=wordAcc();return wsPool(p).filter(w=>W[w]&&W[w].he&&!GRAM.has(w)&&(!needPic||W[w].e)).map(w=>({w,k:1+4*(1-(w in acc?acc[w]:.7))}))}
 function wpick(pool,avoid){const c=pool.filter(x=>!avoid.includes(x.w));const a=c.length?c:pool;let t=Math.random()*a.reduce((s,x)=>s+x.k,0);for(const x of a){t-=x.k;if(t<=0)return x.w}return a[a.length-1].w}
