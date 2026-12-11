@@ -1603,8 +1603,8 @@ async function openRec(kind){SFX.tap();$('#rrec-t').textContent='🏆 שיאי '
 $('#b-rrec').onclick=()=>openRec('rain');$('#b-wrec').onclick=()=>openRec('ws');
 $('#rrec-back').onclick=()=>{SFX.tap();openGames()};
 /* ================= BALLOONS & TRUE/FALSE ================= */
-/* a word is worth more the further its world is on the map: world 1 = 10 points, every world adds 2 */
-const wval=w=>10+2*((W[w]&&W[w].r)||0);
+/* a word is worth more the further its world is on the map: worlds 1-3 = 10 points, every 3 worlds add 2, at most 20 */
+const wval=w=>Math.min(20,10+2*Math.floor(((W[w]&&W[w].r)||0)/3));
 function gamePool(p,needPic){const acc=wordAcc();return wsPool(p).filter(w=>W[w]&&W[w].he&&!GRAM.has(w)&&(!needPic||W[w].e)).map(w=>({w,k:1+4*(1-(w in acc?acc[w]:.7))}))}
 function wpick(pool,avoid){const c=pool.filter(x=>!avoid.includes(x.w));const a=c.length?c:pool;let t=Math.random()*a.reduce((s,x)=>s+x.k,0);for(const x of a){t-=x.k;if(t<=0)return x.w}return a[a.length-1].w}
 const BCOL=['#ff5a7a','#ffb703','#7b5cff','#2fb8c8','#2fb866','#ff8fab','#fb8500','#9b5de5'];
