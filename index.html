@@ -356,7 +356,20 @@ textarea{width:100%;height:120px;font:13px/1.3 monospace;direction:ltr}
 
 <!-- MINI GAMES -->
 <style>
-#s-gm,#s-rain,#s-ws,#s-rrec{background:linear-gradient(#5fd3c4,#3b8ff0)}.gbtns{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+#s-gm,#s-rain,#s-ws,#s-rrec,#s-bal,#s-tf{background:linear-gradient(#5fd3c4,#3b8ff0)}
+.gcard.lock .btn.g{opacity:.45}.gm-lock{margin:12px 14px 0;background:#fff6cf;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;font-weight:700;text-align:center}
+.bal{position:absolute;left:0;top:0;width:78px;height:96px;margin-left:-39px;will-change:transform;cursor:pointer}
+.bal .b{position:absolute;inset:0 0 18px 0;border-radius:50% 50% 46% 46%;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
+.bal .s{position:absolute;left:50%;bottom:0;width:2px;height:20px;background:var(--ink)}
+.bal.pop .b{transform:scale(1.35);opacity:0;transition:.25s}.bal.bad .b{background:#ff8a8a!important}.bal.hint .b{outline:5px solid #2fb866}
+.bflash{position:absolute;left:0;right:0;top:12px;text-align:center;font-weight:700;font-size:22px;pointer-events:none}.bflash span{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;display:inline-block}
+.spkbig{display:block;margin:10px auto 0;width:min(320px,90%);height:60px;font-size:24px}
+.tfcard{margin:14px;background:var(--paper);border:4px solid var(--ink);border-radius:24px;padding:18px 12px;text-align:center;box-shadow:0 6px 0 rgba(42,27,61,.4);transition:border-color .15s}
+.tfcard.ok{border-color:#2fb866}.tfcard.bad{border-color:#e5383b}.tfcard .w{font-size:40px;font-weight:700}.tfcard .eq{font-size:22px;color:var(--muted);margin:4px 0}.tfcard .m{font-size:64px;line-height:1.1}.tfcard .h{font-size:30px;font-weight:700}
+.tfrow{display:flex;gap:14px;margin:0 14px;direction:ltr}.tfrow button{flex:1;height:84px;font-size:44px;border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink)}
+.tfrow .no{background:#ff8a8a}.tfrow .yes{background:#7ee08f}.tfrow button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.tfinfo{display:flex;justify-content:center;gap:10px;margin-top:10px;font-weight:700;color:#fff;text-shadow:0 1px 0 var(--ink)}
+.tfmiss{text-align:start;margin:6px 0 10px;padding:0;list-style:none}.tfmiss li{padding:3px 0;border-bottom:1px solid #eee4f7}.gbtns{display:flex;flex-direction:column;gap:8px;align-items:stretch}.gbtns .btn{white-space:nowrap}
 #b-list li.empty{justify-content:center;color:var(--muted);font-weight:600}.rrec{margin:10px 14px}.rrec h3{margin:0 0 8px}.rrec ol{list-style:none;margin:0;padding:0}.rrec li{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid #eee4f7}.rrec li:last-child{border:0}
 .rrec .rk{width:30px;text-align:center;font-weight:700}.rrec .wd{font-weight:700;font-size:19px}.rrec .he{color:var(--muted);font-size:14px}.rrec .who{flex:1;color:var(--muted)}.rrec .v{font-weight:700;direction:ltr}.rrec li.mine{background:#fff6cf;border-radius:10px}
 .gcard{display:flex;align-items:center;gap:12px;background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 rgba(42,27,61,.4);margin:12px 14px;padding:14px}
@@ -390,7 +403,17 @@ textarea{width:100%;height:120px;font:13px/1.3 monospace;direction:ltr}
   <div class="bar"><button class="btn w sm" data-go="map">למפה</button><h2>🎮 משחקונים</h2></div>
   <div class="gcard"><div class="gic">🔤</div><div><h3>גשם אותיות</h3><p>תופסים אותיות שנופלות במשך חצי דקה, בונים מהן מילים ומתרגמים אותן</p><small id="gm-rain"></small></div><div class="gbtns"><button class="btn g" data-game="rain">משחקים!</button><button class="btn b sm" id="b-rrec">🏆 שיאים</button></div></div>
   <div class="gcard"><div class="gic">🔎</div><div><h3>תפזורת</h3><p>מוצאים בתוך הלוח מילים שכבר פגשתם בשלבים</p><small id="gm-ws"></small></div><div class="gbtns"><button class="btn g" data-game="ws">משחקים!</button><button class="btn b sm" id="b-wrec">🏆 שיאים</button></div></div>
+  <div class="gcard"><div class="gic">🎈</div><div><h3>בלונים מדברים</h3><p>שומעים מילה באנגלית ומפוצצים את הבלון עם התמונה הנכונה</p><small id="gm-bal"></small></div><div class="gbtns"><button class="btn g" data-game="bal">משחקים!</button><button class="btn b sm" data-rec="bal">🏆 שיאים</button></div></div>
+  <div class="gcard"><div class="gic">✅</div><div><h3>נכון או לא נכון</h3><p>דקה של החלטות מהירות: האם המילה מתאימה לתמונה או לתרגום?</p><small id="gm-tf"></small></div><div class="gbtns"><button class="btn g" data-game="tf">משחקים!</button><button class="btn b sm" data-rec="tf">🏆 שיאים</button></div></div>
   <p class="note" id="gm-note"></p>
+</section>
+<section class="scr" id="s-bal">
+  <div class="gtop"><button class="x" id="bal-x" aria-label="יציאה">✕</button><h2>בלונים מדברים</h2><span class="pill" id="bal-hp">❤️❤️❤️</span><span class="pill pts" id="bal-sc">0</span></div>
+  <div id="bal-body"></div>
+</section>
+<section class="scr" id="s-tf">
+  <div class="gtop"><button class="x" id="tf-x" aria-label="יציאה">✕</button><h2>נכון או לא נכון</h2><span class="pill" id="tf-time">1:00</span><span class="pill pts" id="tf-sc">0</span></div>
+  <div id="tf-body"></div>
 </section>
 <section class="scr" id="s-rrec">
   <div class="bar"><button class="btn w sm" id="rrec-back">חזרה</button><h2 id="rrec-t">🏆 שיאים</h2></div>
@@ -1151,7 +1174,7 @@ const L=R.L,p=me(),n=R.n||1,acc=R.first/n;lastIdx=R.idx;let stars;
  if(L.type==='boss'&&stars>0&&!p.passed[L.id]){bonus+=25;msg='ניצחתם את שומר האזור!'}
  else if(stars>best&&best>0)msg='שיא חדש!';
  if(!stars)msg=L.type==='boss'?'שומר האזור עדיין עומד. צריך לפחות '+Math.round(bossNeed(L.tier)*100)+'% תשובות נכונות בניסיון ראשון.':'כמעט! עוד ניסיון אחד וזה שלכם.';
- let pt=stars*10+(own('champ')?stars*10:0);if(R.mult>1){pt*=R.mult;bonus*=R.mult}p.coins+=R.coins+bonus;p.stars[L.id]=Math.max(best,stars);if(stars>0)p.passed[L.id]=true;
+ let pt=stars*10+(own('champ')?stars*10:0);if(R.mult>1){pt*=R.mult;bonus*=R.mult}p.coins+=R.coins+bonus;p.stars[L.id]=Math.max(best,stars);if(stars>0){p.passed[L.id]=true;passToday(p,L.id)}
  const run={p:P,t:Date.now(),l:L.id,dur:Math.round((Date.now()-R.t0)/1000),stars,acc:+acc.toFixed(2),pt};S.runs.push(run);addDay(p,run.t,pt);
  if(CLOUD){const o=outOf(P),{p:_,...x}=run;o.runs.push(x);if(pt){const d=dayKey(run.t);o.pts[d]=(o.pts[d]||0)+pt}}save();if(CLOUD)flushSync();
  const newly=REG.findIndex((g,r)=>!openBefore[r]&&regionOpen(r,p));
@@ -1383,7 +1406,7 @@ function duelQs(r){const cur=regWords(r,1),rev=reviewWords(r),pool=[...cur,...re
  const se=shuffle(SENT[r]).slice(0,4).map(x=>({k:'sent',w:x.a,s:x.s,e:x.e,he:x.he,o:shuffle(x.o),a:x.a,sk:'sentence'}));
  return shuffle([...ch,...se])}
 function dlEnd(st){const d=DL;clearInterval(d.poll);$('#dl-bar').hidden=true;const p=me(),op=st.players.find(x=>x.id!==P),my=st.scores[P]||0,their=op?(st.scores[op.id]||0):0;
- const win=op&&my>their,tie=op&&my===their,correct=st.results.filter(r=>r.by[P]&&r.by[P].c).length,gain=Math.round(my/100),coins=correct*3+(win?30:0);
+ const win=op&&my>their,tie=op&&my===their,correct=st.results.filter(r=>r.by[P]&&r.by[P].c).length,gain=Math.round(my/50),coins=correct*3+(win?30:0);
  p.duel=p.duel||{w:0,n:0,ids:[]};p.duel.ids=p.duel.ids||[];
  if(!p.duel.ids.includes(st.id)){p.duel.ids.push(st.id);if(p.duel.ids.length>30)p.duel.ids.shift();p.duel.n=(p.duel.n||0)+1;if(win)p.duel.w=(p.duel.w||0)+1;p.coins+=coins;
   const now=Date.now();addDay(p,now,gain);const o=outOf(P),dk=dayKey(now);if(gain)o.pts[dk]=(o.pts[dk]||0)+gain;
@@ -1423,14 +1446,23 @@ function heFor(w,depth=0){if(DICT[w])return{base:w,he:DICT[w]};if(depth>1)return
 const LVAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
 let G=null;
 const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+pad(t%60)};
-function openGames(){loadWords();stopGame();$('#rain-body').innerHTML='';$('#ws-body').innerHTML='';const p=me(),mg=p.mg||{},line=k=>{const g=mg[k];return g&&g.best?'השיא שלך: '+g.best+' נקודות':'עוד לא שיחקת'};
- $('#gm-rain').textContent=SANDBOX?'':line('rain');$('#gm-ws').textContent=SANDBOX?'':line('ws');
- $('#gm-note').textContent=SANDBOX?'מפה לדוגמה: אפשר לשחק, התוצאות לא נשמרות.':'אפשר לשחק כמה שרוצים. כל משחק נותן מטבעות ונקודות לטבלה.';show('gm')}
-$('#s-gm').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(!b)return;SFX.tap();b.dataset.game==='rain'?startRain():startWS()});
-function stopGame(){if(G){clearInterval(G.timer);cancelAnimationFrame(G.raf);if(G.keys)document.removeEventListener('keydown',G.keys);if(G.keyup)document.removeEventListener('keyup',G.keyup);G=null}$('#rain-body').innerHTML='';$('#ws-body').innerHTML=''}
+function openGames(){loadWords();stopGame();const p=me(),mg=p.mg||{},line=k=>{const g=mg[k];return g&&g.best?'השיא שלך: '+g.best+' נקודות':'עוד לא שיחקת'};
+ for(const k of ['rain','ws','bal','tf'])$('#gm-'+k).textContent=SANDBOX?'':line(k);
+ const left=gamesLeft(p);document.querySelectorAll('#s-gm .gcard').forEach(c=>c.classList.toggle('lock',left>0));const lk=$('#gm-lockmsg');if(lk)lk.remove();
+ if(left>0)$('#s-gm .bar').insertAdjacentHTML('afterend',`<div class="gm-lock" id="gm-lockmsg">🔒 המשחקונים נפתחים אחרי שעוברים 5 שלבים ביום. היום נשארו לך עוד ${left===1?'שלב אחד':left+' שלבים'}.<br><small>אפשר לעבור שלבים חדשים או לשחק שוב בשלבים שכבר עברתם. השיאים פתוחים תמיד.</small></div>`);
+ $('#gm-note').textContent=SANDBOX?'מפה לדוגמה: אפשר לשחק, התוצאות לא נשמרות.':'אחרי 5 שלבים ביום אפשר לשחק כמה שרוצים. כל משחק נותן מטבעות ונקודות לטבלה.';show('gm')}
+$('#s-gm').addEventListener('click',e=>{const rb=e.target.closest('[data-rec]');if(rb){openRec(rb.dataset.rec);return}const b=e.target.closest('[data-game]');if(!b)return;
+ const left=gamesLeft(me());if(left>0){SFX.no();toast(`עוד ${left===1?'שלב אחד':left+' שלבים'} היום והמשחקונים נפתחים!`);return}SFX.tap();({rain:startRain,ws:startWS,bal:startBal,tf:startTF})[b.dataset.game]()});
+/* mini-games open after passing 5 levels on the same day (replays count too, each level once) */
+function passToday(p,id){if(R&&R.preview)return;p.mg=p.mg||{};const d=dayKey();if(!p.mg.lv||p.mg.lv.d!==d)p.mg.lv={d,ids:[]};if(!p.mg.lv.ids.includes(id))p.mg.lv.ids.push(id)}
+function gamesLeft(p){if(SANDBOX||!p)return 0;const lv=p.mg&&p.mg.lv;return Math.max(0,5-(lv&&lv.d===dayKey()?lv.ids.length:0))}
+function stopGame(){if(G){clearInterval(G.timer);cancelAnimationFrame(G.raf);clearTimeout(G.to);if(G.keys)document.removeEventListener('keydown',G.keys);if(G.keyup)document.removeEventListener('keyup',G.keyup);G=null}for(const k of ['rain','ws','bal','tf'])$('#'+k+'-body').innerHTML=''}
 function gameQuit(){ask('לצאת מהמשחק? התוצאה לא תישמר.',[{t:'להמשיך',c:'g'},{t:'לצאת',c:'w',f:()=>{stopGame();openGames()}}])}
-$('#rain-x').onclick=gameQuit;$('#ws-x').onclick=gameQuit;
+$('#rain-x').onclick=gameQuit;$('#ws-x').onclick=gameQuit;$('#bal-x').onclick=gameQuit;$('#tf-x').onclick=gameQuit;
 function gameReward(kind,score,extra){let r={coins:0,pts:0,best:false,left:0};
+ if((kind==='bal'||kind==='tf')&&!SANDBOX&&G){const p=me();p.mg=p.mg||{};const g=(p.mg[kind]=p.mg[kind]||{best:0,day:'',n:0,plays:0}),t=Date.now();
+  const sc=(g.sc||[]).slice();if(score>0)sc.push({s:score,t});sc.sort((a,b)=>b.s-a.s||a.t-b.t);g.sc=sc.slice(0,5);
+  const st=(g.st||[]).slice();if(G.stat>0)st.push({s:G.stat,t});st.sort((a,b)=>b.s-a.s||a.t-b.t);g.st=st.slice(0,5)}
  if(kind==='ws'&&!SANDBOX&&G){const p=me();p.mg=p.mg||{};const g=(p.mg.ws=p.mg.ws||{best:0,day:'',n:0,plays:0}),t=Date.now();
   const sc=(g.sc||(g.best?[{s:g.best,t:0}]:[])).slice();if(score>0)sc.push({s:score,t});sc.sort((a,b)=>b.s-a.s||a.t-b.t);g.sc=sc.slice(0,5);
   if(G.secs){const tm=(g.tm||[]).slice();tm.push({s:G.secs,t});tm.sort((a,b)=>a.s-b.s||a.t-b.t);g.tm=tm.slice(0,5)}}
@@ -1440,7 +1472,7 @@ function gameReward(kind,score,extra){let r={coins:0,pts:0,best:false,left:0};
  if(!SANDBOX){const p=me();p.mg=p.mg||{};const g=(p.mg[kind]=p.mg[kind]||{best:0,day:'',n:0,plays:0}),today=dayKey();if(g.day!==today){g.day=today;g.n=0}g.n++;g.plays++;
   r.best=score>g.best&&score>0;if(r.best)g.best=score;r.coins=Math.max(1,Math.round(score/10));r.pts=score;p.coins+=r.coins;
   if(r.pts){addDay(p,Date.now(),r.pts);if(CLOUD){const o=outOf(P),d=dayKey();o.pts[d]=(o.pts[d]||0)+r.pts}}
-  if(extra)extra.forEach((x,i)=>{const e={p:P,t:Date.now()+i,l:'game',k:'en2he',w:x.w,c:x.c?1:0,r:0,pt:0};S.events.push(e);bump(p,e);if(CLOUD){const{p:_,...y}=e;outOf(P).events.push(y)}});
+  if(extra)extra.forEach((x,i)=>{const e={p:P,t:Date.now()+i,l:'game',k:x.k||'en2he',w:x.w,c:x.c?1:0,r:0,pt:0};S.events.push(e);bump(p,e);if(CLOUD){const{p:_,...y}=e;outOf(P).events.push(y)}});
   save();if(CLOUD)flushSync()}
  return r}
 function gameResults(box,kind,rows,score,again,extra=''){const r=gameReward(kind,score,G&&G.trans);stopGame();setTimeout(()=>{SFX.win();setTimeout(SFX.ching,700)},150);
@@ -1549,9 +1581,9 @@ function wsFinish(){const g=G;if(!g||g.kind!=='ws'||g.done)return;g.done=true;cl
  $('#ws-time').textContent='';gameResults($('#ws-body'),'ws',rows,g.score+bonus,startWS)}
 
 /* letter-rain records: the 10 most valuable words ever built and the 10 best single-game scores, across all players */
-async function openRec(kind){SFX.tap();$('#rrec-t').textContent=kind==='rain'?'🏆 שיאי גשם אותיות':'🏆 שיאי תפזורת';show('rrec');const box=$('#rrec-body');box.innerHTML='<div class="card pad rrec"><p class="muted">טוענים…</p></div>';
- let ps=Object.values(S.players).map(p=>({...p,rain:p.mg&&p.mg.rain,ws:p.mg&&p.mg.ws}));
- if(CLOUD){try{const j=await api('list');const m=me();ps=j.players.map(p=>m&&p.id===m.id&&m.id!=='__preview'?{...p,rain:m.mg&&m.mg.rain,ws:m.mg&&m.mg.ws}:p)}catch(e){box.innerHTML=`<div class="card pad rrec"><p>${esc(errMsg(e))}</p></div>`;return}}
+async function openRec(kind){SFX.tap();$('#rrec-t').textContent='🏆 שיאי '+({rain:'גשם אותיות',ws:'תפזורת',bal:'בלונים מדברים',tf:'נכון או לא נכון'})[kind];show('rrec');const box=$('#rrec-body');box.innerHTML='<div class="card pad rrec"><p class="muted">טוענים…</p></div>';
+ let ps=Object.values(S.players).map(p=>({...p,rain:p.mg&&p.mg.rain,ws:p.mg&&p.mg.ws,bal:p.mg&&p.mg.bal,tf:p.mg&&p.mg.tf}));
+ if(CLOUD){try{const j=await api('list');const m=me();ps=j.players.map(p=>m&&p.id===m.id&&m.id!=='__preview'?{...p,rain:m.mg&&m.mg.rain,ws:m.mg&&m.mg.ws,bal:m.mg&&m.mg.bal,tf:m.mg&&m.mg.tf}:p)}catch(e){box.innerHTML=`<div class="card pad rrec"><p>${esc(errMsg(e))}</p></div>`;return}}
  ps=ps.filter(p=>p.id!=='__preview'&&p[kind]);const rk=i=>['🥇','🥈','🥉'][i]||i+1,mine=x=>x.id===P?' class="mine"':'';
  const gather=f=>{const out=[];for(const p of ps)for(const x of f(p[kind])||[])out.push({...x,id:p.id,name:p.name});return out};
  const scores=gather(r=>r.sc||(r.best?[{s:r.best,t:0}]:[])).sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
@@ -1561,12 +1593,79 @@ async function openRec(kind){SFX.tap();$('#rrec-t').textContent=kind==='rain'?'�
   const wl=words.slice(0,10).map((x,i)=>{const h=heFor(x.w);return `<li${mine(x)}><span class="rk">${rk(i)}</span><span><span class="wd" dir="ltr">${esc(x.w)}</span>${h?`<br><span class="he">${esc(h.base===x.w?h.he:h.he+' ('+h.base+')')}</span>`:''}</span><span class="who">${esc(x.name)}</span><span class="v">${x.p}</span></li>`}).join('');
   box.innerHTML=`<div class="card pad rrec"><h3>🔤 10 המילים הכי שוות</h3>${wl?`<ol>${wl}</ol>`:'<p class="muted">עוד אין מילים. שחקו גשם אותיות!</p>'}</div>${scoreBox}
   <p class="note">המילים נספרות לפי הניקוד שלהן בבנייה (ערכי האותיות כפול אורך המילה). שיאים ממשחקים קודמים נכנסים רק כשיא האישי של כל שחקן.</p>`}
+ else if(kind==='bal'||kind==='tf'){const st=gather(r=>r.st).sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
+  const tl=st.slice(0,10).map((x,i)=>`<li${mine(x)}><span class="rk">${rk(i)}</span><span class="who">${esc(x.name)}</span><span class="v">${kind==='bal'?'🎈':'🔥'} ${x.s}</span></li>`).join('');
+  box.innerHTML=`<div class="card pad rrec"><h3>${kind==='bal'?'🎈 הכי הרבה בלונים במשחק אחד':'🔥 הרצף הכי ארוך של תשובות נכונות'}</h3>${tl?`<ol>${tl}</ol>`:'<p class="muted">עוד אין שיאים.</p>'}</div>${scoreBox}`}
  else{const times=gather(r=>r.tm).sort((a,b)=>a.s-b.s||(a.t||0)-(b.t||0));
   const tl=times.slice(0,10).map((x,i)=>`<li${mine(x)}><span class="rk">${rk(i)}</span><span class="who">${esc(x.name)}</span><span class="v">⏱ ${fmtT(x.s*1000)}</span></li>`).join('');
   box.innerHTML=`<div class="card pad rrec"><h3>⏱ הזמנים הכי קצרים</h3>${tl?`<ol>${tl}</ol>`:'<p class="muted">עוד אין. כאן יופיע מי שמצא את כל המילים הכי מהר.</p>'}</div>${scoreBox}
   <p class="note">זמן נספר רק כשמוצאים את כל המילים בלוח. שיאי נקודות ממשחקים קודמים נכנסים רק כשיא האישי של כל שחקן.</p>`}}
 $('#b-rrec').onclick=()=>openRec('rain');$('#b-wrec').onclick=()=>openRec('ws');
 $('#rrec-back').onclick=()=>{SFX.tap();openGames()};
+/* ================= BALLOONS & TRUE/FALSE ================= */
+/* a word is worth more the further its world is on the map: world 1 = 10 points, every world adds 2 */
+const wval=w=>10+2*((W[w]&&W[w].r)||0);
+function gamePool(p,needPic){const acc=wordAcc();return wsPool(p).filter(w=>W[w]&&W[w].he&&!GRAM.has(w)&&(!needPic||W[w].e)).map(w=>({w,k:1+4*(1-(w in acc?acc[w]:.7))}))}
+function wpick(pool,avoid){const c=pool.filter(x=>!avoid.includes(x.w));const a=c.length?c:pool;let t=Math.random()*a.reduce((s,x)=>s+x.k,0);for(const x of a){t-=x.k;if(t<=0)return x.w}return a[a.length-1].w}
+const BCOL=['#ff5a7a','#ffb703','#7b5cff','#2fb8c8','#2fb866','#ff8fab','#fb8500','#9b5de5'];
+
+/* ---------- Talking balloons ---------- */
+function startBal(){stopGame();const pool=gamePool(me(),true);if(pool.length<6){toast('צריך עוד קצת מילים עם תמונות. עברו עוד כמה שלבים!');return}
+ G={kind:'bal',pool,hp:3,hits:0,score:0,stat:0,recent:[],trans:[],balls:[],busy:false};$('#bal-sc').textContent='0';$('#bal-hp').textContent='❤️❤️❤️';
+ $('#bal-body').innerHTML=`<div class="field" id="bf"><div class="grass"></div></div><button class="btn b spkbig" id="bal-say">🔊 שוב</button>`;show('bal');
+ $('#bal-say').onclick=()=>{if(G&&G.target)say(G.target)};
+ $('#bf').addEventListener('pointerdown',e=>{const el=e.target.closest('.bal');if(el&&G&&!G.busy)balHit(+el.dataset.i)});
+ setTimeout(()=>{if(G&&G.kind==='bal')balRound()},400)}
+function balRound(){const g=G,f=$('#bf');if(!g||!f)return;f.querySelectorAll('.bal,.bflash').forEach(x=>x.remove());g.busy=false;
+ const n=Math.min(6,3+Math.floor(g.hits/5)),T=Math.max(2000,7000*Math.pow(.94,g.hits));
+ const target=wpick(g.pool,g.recent);g.recent=[target,...g.recent].slice(0,4);g.target=target;
+ const used=new Set([W[target].e]),ws=[target];for(const x of shuffle(g.pool)){if(ws.length>=n)break;if(!used.has(W[x.w].e)){used.add(W[x.w].e);ws.push(x.w)}}
+ const cols=shuffle([...Array(ws.length).keys()]),W_=f.clientWidth;
+ g.balls=shuffle(ws).map((w,i)=>{const el=document.createElement('div');el.className='bal';el.dataset.i=i;const c=BCOL[rnd(BCOL.length)];
+  el.innerHTML=`<div class="b" style="background:${c}">${W[w].e}</div><div class="s"></div>`;f.appendChild(el);
+  const x=(cols[i]+.5)/ws.length;return{w,el,x:Math.min(.9,Math.max(.1,x+(Math.random()-.5)*.06)),delay:rnd(700),done:false}});
+ g.T=T;g.t0=performance.now();say(target);
+ const step=ts=>{if(G!==g||g.busy)return;const t=ts-g.t0,H=f.clientHeight;
+  for(const b of g.balls){if(b.done)continue;const k=Math.max(0,(t-b.delay)/T),y=H-10-k*(H+110);b.el.style.transform=`translate(${b.x*W_}px,${y}px)`;
+   if(k>=1){b.done=true;if(b.w===g.target){balMiss();return}}}
+  g.raf=requestAnimationFrame(step)};
+ g.raf=requestAnimationFrame(step)}
+function balFlash(w,ok){$('#bf').insertAdjacentHTML('beforeend',`<div class="bflash"><span>${ok?'✓':'✗'} <b dir="ltr">${esc(w)}</b> · ${esc(W[w].he)}</span></div>`)}
+function balHit(i){const g=G,b=g.balls[i];if(!b||b.done)return;g.busy=true;cancelAnimationFrame(g.raf);const ok=b.w===g.target;b.done=true;
+ g.trans.push({w:g.target,c:ok,k:'listen'});
+ if(ok){const el=performance.now()-g.t0-b.delay,bonus=Math.max(0,Math.min(10,Math.round(10*(1-el/g.T))));g.hits++;g.stat=g.hits;g.score+=wval(g.target)+bonus;
+  b.el.classList.add('pop');SFX.coin();$('#bal-sc').textContent=g.score;balFlash(g.target,true);g.to=setTimeout(()=>{if(G===g)balRound()},900)}
+ else{b.el.classList.add('bad');SFX.no();const t=g.balls.find(x=>x.w===g.target);if(t)t.el.classList.add('hint');balFlash(g.target,false);balLose()}}
+function balMiss(){const g=G;g.busy=true;g.trans.push({w:g.target,c:false,k:'listen'});SFX.no();balFlash(g.target,false);balLose()}
+function balLose(){const g=G;g.hp--;$('#bal-hp').textContent='❤️'.repeat(Math.max(0,g.hp))+'🤍'.repeat(3-Math.max(0,g.hp));
+ g.to=setTimeout(()=>{if(G!==g)return;if(g.hp<=0)balEnd();else balRound()},1500)}
+function balEnd(){const g=G;gameResults($('#bal-body'),'bal',[['בלונים שפוצצו',g.hits]],g.score,startBal)}
+
+/* ---------- True or false ---------- */
+function startTF(){stopGame();const pool=gamePool(me(),false);if(pool.length<6){toast('צריך עוד קצת מילים. עברו עוד כמה שלבים!');return}
+ G={kind:'tf',pool,score:0,streak:0,stat:0,end:Date.now()+60000,recent:[],trans:[],miss:[],card:null,lock:false};
+ $('#tf-sc').textContent='0';
+ $('#tf-body').innerHTML=`<div class="tfinfo"><span class="pill" id="tf-mult">×1</span><span class="pill" id="tf-str">🔥 0</span></div><div class="tfcard" id="tfc"></div>
+ <div class="tfrow"><button class="no" data-a="0" aria-label="לא נכון">✗</button><button class="yes" data-a="1" aria-label="נכון">✓</button></div><p class="note" style="margin-top:10px">כל 5 נכונות ברצף מעלות את הכפל. כל 10 ברצף מוסיפות 5 שניות. טעות מורידה 3 שניות.</p>`;
+ show('tf');tfNext();
+ $('#tf-body').querySelector('.tfrow').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(b){e.preventDefault();tfAns(b.dataset.a==='1')}});
+ G.keys=e=>{if(!G||G.kind!=='tf')return;if(e.key==='ArrowRight'){e.preventDefault();tfAns(true)}if(e.key==='ArrowLeft'){e.preventDefault();tfAns(false)}};document.addEventListener('keydown',G.keys);
+ G.timer=setInterval(()=>{if(!G||G.kind!=='tf')return;const left=G.end-Date.now();$('#tf-time').textContent=fmtT(left);if(left<=0)tfEnd()},200)}
+function tfNext(){const g=G,w=wpick(g.pool,g.recent);g.recent=[w,...g.recent].slice(0,6);const pic=!!W[w].e&&Math.random()<.5,truth=Math.random()<.5;let show=w;
+ if(!truth){const same=g.pool.filter(x=>x.w!==w&&(pic?W[x.w].e&&W[x.w].e!==W[w].e:W[x.w].he!==W[w].he));const near=same.filter(x=>W[x.w].r===W[w].r);const c=near.length>=3?near:same;show=c.length?c[rnd(c.length)].w:w}
+ g.card={w,show,pic,truth:show===w};$('#tfc').className='tfcard';
+ $('#tfc').innerHTML=`<div class="w" dir="ltr">${esc(w)}</div><div class="eq">=</div>${pic?`<div class="m">${W[show].e}</div>`:`<div class="h">${esc(W[show].he)}</div>`}`}
+function tfAns(yes){const g=G;if(!g||g.kind!=='tf'||g.lock||Date.now()>=g.end)return;const c=g.card,ok=yes===c.truth;g.trans.push({w:c.w,c:ok,k:c.pic?'pic':'en2he'});
+ if(ok){g.streak++;g.stat=Math.max(g.stat,g.streak);const mult=Math.min(5,1+Math.floor((g.streak-1)/5));g.score+=wval(c.w)*mult;SFX.ok();
+  if(g.streak%10===0){g.end+=5000;toast('🔥 '+g.streak+' ברצף! ‎+5 שניות')}}
+ else{g.streak=0;g.end-=3000;SFX.no();g.miss.push(c)}
+ const mult=Math.min(5,1+Math.floor(g.streak/5));$('#tf-mult').textContent='×'+mult;$('#tf-str').textContent='🔥 '+g.streak;$('#tf-sc').textContent=g.score;
+ $('#tfc').classList.add(ok?'ok':'bad');g.lock=true;setTimeout(()=>{if(G!==g)return;g.lock=false;if(Date.now()<g.end)tfNext();else tfEnd()},ok?220:650)}
+function tfEnd(){const g=G;if(!g||g.done)return;g.done=true;clearInterval(g.timer);$('#tf-time').textContent='0:00';
+ const seen=new Set(),miss=g.miss.filter(c=>!seen.has(c.w)&&seen.add(c.w));
+ const ml=miss.length?`<div class="rbest"><h3>כדאי לחזור על אלה</h3><ul class="tfmiss">${miss.slice(0,8).map(c=>`<li><b dir="ltr">${esc(c.w)}</b> = ${c.pic?W[c.w].e:esc(W[c.w].he)}${c.truth?' (זה היה נכון)':` · לא ${c.pic?W[c.show].e:esc(W[c.show].he)}`}</li>`).join('')}</ul></div>`:'';
+ gameResults($('#tf-body'),'tf',[['תשובות נכונות',g.trans.filter(x=>x.c).length+' מתוך '+g.trans.length],['הרצף הכי ארוך',g.stat]],g.score,startTF,ml)}
+
 /* ================= DEMO MAP (parents) ================= */
 let SANDBOX=false;
 $('#b-sand').onclick=()=>{SFX.tap();SANDBOX=true;P='__preview';
