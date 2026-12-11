@@ -1658,7 +1658,7 @@ function tfNext(){const g=G,w=wpick(g.pool,g.recent);g.recent=[w,...g.recent].sl
  g.card={w,show,pic,truth:show===w};$('#tfc').className='tfcard';
  $('#tfc').innerHTML=`<div class="w" dir="ltr">${esc(w)}</div><div class="eq">=</div>${pic?`<div class="m">${W[show].e}</div>`:`<div class="h">${esc(heOf(show))}</div>`}`}
 function tfAns(yes){const g=G;if(!g||g.kind!=='tf'||g.lock||Date.now()>=g.end)return;const c=g.card,ok=yes===c.truth;g.trans.push({w:c.w,c:ok,k:c.pic?'pic':'en2he'});
- if(ok){g.streak++;g.stat=Math.max(g.stat,g.streak);const mult=Math.min(3,1+Math.floor((g.streak-1)/5));g.score+=wval(c.w)*mult;SFX.ok();
+ if(ok){g.streak++;g.stat=Math.max(g.stat,g.streak);const mult=Math.min(3,1+Math.floor((g.streak-1)/5));g.score+=Math.round(wval(c.w)*mult/2);SFX.ok();
   if(g.streak%10===0){g.end+=5000;toast('🔥 '+g.streak+' ברצף! ‎+5 שניות')}}
  else{g.streak=0;g.end-=3000;SFX.no();g.miss.push(c)}
  const mult=Math.min(3,1+Math.floor(g.streak/5));$('#tf-mult').textContent='×'+mult;$('#tf-str').textContent='🔥 '+g.streak;$('#tf-sc').textContent=g.score;
